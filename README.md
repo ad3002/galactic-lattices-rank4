@@ -1,36 +1,33 @@
 # `galactic-lattices-rank4`
 
-**Formal Complexity Audit and `rank⁴` Upper-Bound Compression of Galactic Quantum Module-Lattice Algorithms**
+**An Intuitive Guide, Formal Complexity Audit, and `rank⁴` Upper-Bound Compression for Galactic Quantum Module-Lattice Algorithms**
 
 - **Author:** Aleksey Komissarov (Neapolis University, Pafos, Cyprus — `a.komissarov@nup.ac.cy`)
-- **Paper (PDF, 6 pages):** [`paper/galactic_lattices_rank4.pdf`](paper/galactic_lattices_rank4.pdf) ([LaTeX source](paper/galactic_lattices_rank4.tex))
+- **Paper (PDF, 9 pages):** [`paper/galactic_lattices_rank4.pdf`](paper/galactic_lattices_rank4.pdf) ([LaTeX source](paper/galactic_lattices_rank4.tex))
 - **Upstream Base:** [`anthropics/formal-math/tree/main/lattices`](https://github.com/anthropics/formal-math/tree/main/lattices) (commit `487d559`, `leanprover/lean4:v4.34.1`, Mathlib `d13f23b7`)
 
 ---
 
 ## Overview
 
-Kernel verification guarantees that a formal proof establishes its stated theorem, but it does not guarantee that the complexity bounds extracted along the proof are tight. In `PaperDefs/P01/Cases.lean` of `anthropics/formal-math/lattices`, the headline theorems `ModuleSISTheorem` (line 461) and `ModuleLWETheorem` (line 495) state quantum word-RAM running-time upper bounds of:
+Kernel verification guarantees that a formal proof establishes its stated theorem, but it makes neither a 540-page proof accessible to human readers nor the complexity bounds extracted along the proof automatically tight.
 
-$$2^{c \cdot \mathrm{rank}^8 \lfloor \log_2 n \rfloor^2}.$$
-
-This repository provides a concise 6-page complexity audit and architectural distillation of the 540-page, 160,666-line Lean 4 formalization together with 12 machine-checked theorems compiled directly in the upstream `lattices/` Mathlib workspace (`0` custom axioms):
-
-1. **Tier 1 — End-to-End `rank⁸ → rank⁴` Upper-Bound Compression (`overlay/proof/QL/Minimal/Rank4Compression.lean`):**
-   Without modifying the underlying quantum programs (`Machine.Source`), we trace the `rank⁸ · (lg n)²` coupling to a single monomial relaxation `s² a + s⁴ ≤ 2 s⁴ a` in `proof/QL/Minimal/ToldDegree.lean:50` (`levelAll_shape_le`) applied prior to squaring in `levelAll_pow_le`. Keeping `Y := s² a + s⁴` and applying Cauchy–Schwarz `(s² a + s⁴)² ≤ 2 (s⁴ a² + s⁸)` establishes five sharpened upper-bound theorems over `PaperDefs.P01.Cases`:
-   - **`QL.Minimal.moduleLWE_rank4 : QL.Minimal.ModuleLWETheorem_rank4`** — identical character-for-character to `QL.Minimal.ModuleLWETheorem` (`Cases.lean:495`), with `time := 2 ^ (c * rank ^ 8 * n.log2 ^ 2)` replaced verbatim by **`time := 2 ^ (c * rank ^ 4 * n.log2 ^ 2)`**.
-   - **`QL.Minimal.moduleLWE_from_threshold : QL.Minimal.ModuleLWETheorem_from_threshold`** — eliminates the eventual filter `∀ᶠ n` and proves uniform applicability for every `rank ≥ 1` and every power-of-two degree above the explicit closed-form threshold **`n ≥ 2 ^ (6 * rank * (2 * (6 * rank).log2 + 14))`** (`2^240` at `rank = 2`, distinct from the specialized `2^29` family threshold of Section 12.5) within **`2 ^ (c * (rank ^ 4 * n.log2 ^ 2 + rank ^ 8))`** steps.
-   - **`QL.Minimal.moduleLWE_separated : QL.Minimal.ModuleLWETheorem_separated`** — eventual filter form with upper bound `2 ^ (c * (rank ^ 4 * n.log2 ^ 2 + rank ^ 8))`.
-   - **`QL.Minimal.moduleSIS_separated : QL.Minimal.ModuleSISTheorem_separated`** — uniform upper bound **`2 ^ (c * (columns ^ 4 * n.log2 ^ 2 + columns ^ 8))`** for *all* shapes `1 ≤ rows < columns` and *all* powers of two `n ≥ 32`.
-   - **`QL.Minimal.moduleSIS_rank4 : QL.Minimal.ModuleSISTheorem_rank4`** — pure `2 ^ (c * columns ^ 4 * n.log2 ^ 2)` upper bound whenever `columns ^ 2 ≤ n.log2`. For growing rank `k(n) = ⌊√log₂ n⌋`, this tightens the proven upper bound from **`2^{O(log⁶ n)}` to `2^{O(log⁴ n)}`** (upper bounds `O`, as no matching lower bounds are claimed).
-
-2. **Tier 2 — Upstream Schur–Weyl `dimV` Envelope Audit (`overlay/proof/QL/Minimal/AlgebraicAudit.lean`):**
-   Although `proof/QL/P01/Weyl/Dim.lean:691` already proves `dimV ν ≤ (1 + ν.cols) ^ (δ * (δ - 1) / 2)` on Paper 1's `Shape δ`, downstream envelope lemmas (`Data/Flag.lean:143`, `Claims/Closing.lean:231`, `Messages.lean:81`) relax the positive-root exponent `δ(δ - 1)/2` to `δ²`. Directly on upstream `QL.dimV`, we verify `weyl_dimV_root_bound`, `weyl_dimV_rank2_fourth_power` (`(dimV ν)⁴ ≤ (2D + 1)⁴` at `δ = 2`), and `weyl_dimV_rank3_cube` (`(dimV ν)³ ≤ (2D + 1)⁹` at `δ = 3`), quantifying a `(2δ / (δ - 1))²` inflation in the normalized squared-dimension proxy (`16×` at `δ = 2`, `9×` at `δ = 3`, `64/9 ≈ 7.11×` at `δ = 4`).
-
-3. **Tier 3 — Origin of `+O(rank⁸)` & Polymorphic Plücker Audit (`overlay/proof/QL/Minimal/AlgebraicAudit.lean`):**
-   We locate the additive `+O(rank⁸)` term in Lemma 16.7 (`Boot/Slack.lean:164`, `small_le`) and formalize over arbitrary Mathlib commutative rings and integral domains (`[CommRing R]`, `[IsDomain R]`, `[Nontrivial R]`):
-   - `rank3_scaled_blade_and_kernel_span` & `rank3_kernel_saturated_and_indep`: the `c₁₂`-scaled blade identity `u₁ ∧ u₂ = c₁₂ • ω`, scaled spanning `c₁₂ • x = x₁ • u₁ + x₂ • u₂`, and `R`-saturation of `ker(· ∧ ω) ⊂ R³` over any integral domain (distinguishing scaled ring decompositions over `𝒪` from unscaled blades over `Frac(𝒪)`).
-   - `rank4_pure_blade_plucker_zero` & `rank4_symplectic_not_decomposable`: vanishing of the Klein–Plücker quadric on every pure blade in `Λ²(R⁴)` vs. non-decomposability of `e₁ ∧ e₂ + e₃ ∧ e₄` over any nontrivial commutative ring.
+This repository accompanies our 9-page paper providing **both**:
+1. **A Self-Contained Intuitive Guide to the 540-Page Proof (Section 2 of the paper):** Plain-English geometric and algorithmic explanations of all five stages of the quantum reduction—coherent real–dyadic norm halving, two-copy coset phase cancellation against Heisenberg uncertainty, the recursive BDD–Gaussian uncomputation seesaw (`(m^{O(1)})^{O(log m)} = 2^{O(log² m)}`), Harder–Narasimhan canonical slope filtration eliminating shadow submodules at `k ≥ 3`, and the Schur–Weyl tensor-power telescope (`signal ∝ η D` vs. `blur ∝ (log N + k² log D)²`)—together with a NIST FIPS 203 parameter check (`ML-KEM-512` `(η₁, η₂) = (3, 2)`, `2²⁴⁰` general threshold vs. `2²⁹` specialized threshold vs. `n = 256`).
+2. **A Machine-Checked Complexity Audit in `Lean 4.34.1` (`12` upstream theorems, `0` custom axioms):** Auditing the 160,666-line formal proof graph in `anthropics/formal-math/lattices`, we tighten the headline `2^{c · rank⁸ ⌊log₂ n⌋²}` running-time upper bounds (`PaperDefs/P01/Cases.lean`, lines 461 & 495) on the **unchanged** quantum programs:
+   - **Tier 1 — End-to-End `rank⁸ → rank⁴` Upper-Bound Compression (`overlay/proof/QL/Minimal/Rank4Compression.lean`):**
+     Eliminating the monomial relaxation `s² a + s⁴ ≤ 2 s⁴ a` in `proof/QL/Minimal/ToldDegree.lean:50` (`levelAll_shape_le`) prior to squaring in `levelAll_pow_le` proves five sharpened upper-bound theorems over `PaperDefs.P01.Cases`:
+     - **`QL.Minimal.moduleLWE_rank4 : QL.Minimal.ModuleLWETheorem_rank4`** — identical character-for-character to `QL.Minimal.ModuleLWETheorem` (`Cases.lean:495`), with `time := 2 ^ (c * rank ^ 8 * n.log2 ^ 2)` replaced verbatim by **`time := 2 ^ (c * rank ^ 4 * n.log2 ^ 2)`**.
+     - **`QL.Minimal.moduleLWE_from_threshold : QL.Minimal.ModuleLWETheorem_from_threshold`** — eliminates the eventual filter `∀ᶠ n` and proves uniform applicability for every `rank ≥ 1` and every power-of-two degree above the explicit closed-form threshold **`n ≥ 2 ^ (6 * rank * (2 * (6 * rank).log2 + 14))`** within **`2 ^ (c * (rank ^ 4 * n.log2 ^ 2 + rank ^ 8))`** steps.
+     - **`QL.Minimal.moduleLWE_separated : QL.Minimal.ModuleLWETheorem_separated`** — filter form with upper bound `2 ^ (c * (rank ^ 4 * n.log2 ^ 2 + rank ^ 8))`.
+     - **`QL.Minimal.moduleSIS_separated : QL.Minimal.ModuleSISTheorem_separated`** — uniform upper bound **`2 ^ (c * (columns ^ 4 * n.log2 ^ 2 + columns ^ 8))`** for *all* shapes `1 ≤ rows < columns` and *all* powers of two `n ≥ 32`.
+     - **`QL.Minimal.moduleSIS_rank4 : QL.Minimal.ModuleSISTheorem_rank4`** — pure `2 ^ (c * columns ^ 4 * n.log2 ^ 2)` upper bound whenever `columns ^ 2 ≤ n.log2`. For growing rank `k(n) = ⌊√log₂ n⌋`, this lowers the proven upper bound from **`2^{O(log⁶ n)}` to `2^{O(log⁴ n)}`** (upper bounds `O`, as no matching lower bounds are claimed).
+   - **Tier 2 — Upstream Schur–Weyl `dimV` Envelope Audit (`overlay/proof/QL/Minimal/AlgebraicAudit.lean`):**
+     Directly on Paper 1's `QL.dimV (ν : Shape δ)` (`Weyl/Dim.lean:691`), we verify `weyl_dimV_root_bound`, `weyl_dimV_rank2_fourth_power`, and `weyl_dimV_rank3_cube`, showing where downstream envelope lemmas (`Data/Flag.lean:143`, `Claims/Closing.lean:231`, `Messages.lean:81`) relax the upper-triangle root count `δ(δ - 1)/2` to `δ²` and inflate normalized `(log dimV)²` proxies by `(2δ / (δ - 1))²` (`16×` at `δ = 2`, `9×` at `δ = 3`, `64/9 ≈ 7.11×` at `δ = 4`).
+   - **Tier 3 — Origin of `+O(rank⁸)` & Polymorphic Plücker Audit (`overlay/proof/QL/Minimal/AlgebraicAudit.lean`):**
+     We locate the additive `+O(rank⁸)` term in Lemma 16.7 (`Boot/Slack.lean:164`, `small_le`) and formalize over arbitrary Mathlib commutative rings and integral domains (`[CommRing R]`, `[IsDomain R]`, `[Nontrivial R]`):
+     - `rank3_scaled_blade_and_kernel_span` & `rank3_kernel_saturated_and_indep`: the `c₁₂`-scaled blade identity `u₁ ∧ u₂ = c₁₂ • ω`, scaled spanning `c₁₂ • x = x₁ • u₁ + x₂ • u₂`, and `R`-saturation of `ker(· ∧ ω) ⊂ R³` over any integral domain (distinguishing scaled ring decompositions over `𝒪` from unscaled blades over `Frac(𝒪)`).
+     - `rank4_pure_blade_plucker_zero` & `rank4_symplectic_not_decomposable`: vanishing of the Klein–Plücker quadric on every pure blade in `Λ²(R⁴)` vs. non-decomposability of `e₁ ∧ e₂ + e₃ ∧ e₄` over any nontrivial commutative ring.
 
 ---
 
@@ -38,7 +35,7 @@ This repository provides a concise 6-page complexity audit and architectural dis
 
 | Path | Description |
 | :--- | :--- |
-| [`paper/galactic_lattices_rank4.pdf`](paper/galactic_lattices_rank4.pdf) | 6-page complexity audit and structural guide ([LaTeX source](paper/galactic_lattices_rank4.tex)) |
+| [`paper/galactic_lattices_rank4.pdf`](paper/galactic_lattices_rank4.pdf) | 9-page intuitive guide, complexity audit, and technical note ([LaTeX source](paper/galactic_lattices_rank4.tex)) |
 | [`overlay/PaperDefs/P01/Rank4Compression.lean`](overlay/PaperDefs/P01/Rank4Compression.lean) | Trusted statement definitions of the five `rank⁴` theorems (including explicit closed-form threshold) |
 | [`overlay/proof/QL/Minimal/Rank4Compression.lean`](overlay/proof/QL/Minimal/Rank4Compression.lean) | End-to-end proofs of all five Tier-1 word-RAM upper-bound theorems (`Lean 4.34.1`) |
 | [`overlay/proof/QL/Minimal/AlgebraicAudit.lean`](overlay/proof/QL/Minimal/AlgebraicAudit.lean) | Tier-2 proofs on upstream `QL.dimV` and Tier-3 Plücker theorems over arbitrary `[CommRing R]` / `[IsDomain R]` |
