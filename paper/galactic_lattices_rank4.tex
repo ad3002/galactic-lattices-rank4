@@ -69,20 +69,47 @@ Consequently, the headline asymptotic \MLWE{} theorem holds \emph{verbatim} with
 Finally, we formalize in Mathlib two further structural audits of Part~3: we quantify a $(\frac{2\delta}{\delta-1})^2$ squared-exponent inflation where Paper~1's own Weyl bound $\dim V_\nu \le (2D+1)^{\delta(\delta-1)/2}$ is relaxed to $(2D+1)^{\delta^2}$, locate the additive $+O(k^8)$ term in the Cauchy--Binet partition bound of Lemma~16.7, and independently formalize over arbitrary commutative rings and integral domains the classical Pl\"ucker blade dichotomy between $\Lambda^2(R^3)$ and $\Lambda^2(R^4)$.
 \end{abstract}
 
-\section{Introduction: Reading and Auditing Machine-Generated Proofs}
+\section{Introduction: Post-Verification Audit of Machine-Generated Proofs}
 
-The formalization released in~\cite{anthropic2026lattices} establishes worst-case and average-case quasi-polynomial quantum upper bounds ($2^{O_k(\log^2 n)}$) for fixed-rank module lattice problems over power-of-two cyclotomic rings $\OO_{2n} = \ZZ[\zeta_{2n}]$ ($n = 2^a$).
-At the same time, $540$ pages of dense exposition and $160{,}666$ lines of machine-generated Lean~4 code create two immediate challenges for the research community:
+Automated reasoning systems can now synthesize $500$-page mathematical monographs backed by over $160{,}000$ lines of kernel-verified Lean~4 code, exemplified by \emph{Galactic quasi-polynomial quantum algorithms for integral and module lattices}~\cite{anthropic2026lattices}, which proves quasi-polynomial quantum upper bounds ($2^{O_k(\log^2 n)}$) for fixed-rank module lattice problems over $\OO_{2n} = \ZZ[\zeta_{2n}]$ ($n = 2^a$).
+
+\paragraph{Methodology: why kernel verification is not the end of mathematical scrutiny.}
+Historically, passing a proof assistant's kernel was treated as the final step of formalization. At the scale of $10^5$-line machine-generated proofs, however, a new methodological gap emerges: \textbf{verifying that a proof is logically valid and auditing what the proof actually establishes---and how tightly---are distinct mathematical problems.}
+Specifically, Lean's kernel certifies logical soundness ($\Gamma \vdash \varphi$) from standard axioms, but is structurally blind to three post-verification failure modes:
 \begin{enumerate}
-  \item \textbf{Human comprehensibility:} The proof weaves together $2$-adic Fourier interference, reversible quantum uncomputation, Harder--Narasimhan vector-bundle filtrations, and Schur--Weyl representation theory on $\GL_k$, making it difficult for cryptographers, computer scientists, and mathematicians outside the codebase to see \emph{why} the algorithm works and where its bottlenecks sit.
-  \item \textbf{Silent complexity slack inside sound proofs:} A machine-checked proof can be $100\%$ sound with respect to Lean's kernel while silently losing large polynomial factors in the exponents of its headline theorems when an automated prover applies convenient algebraic relaxations inside intermediate wrapper lemmas.
+  \item \textbf{Specification drift:} Exported formal types (eventual filters $\forall^{\mathrm{f}} n$, step budgets vs.\ space, or restricted coefficient rings) can be weaker or narrower than informal mathematical summaries suggest.
+  \item \textbf{Silent complexity slack:} An automated prover optimizing for local tactic closure routinely inserts convenient algebraic relaxations inside intermediate glue lemmas, silently squaring or cubing polynomial exponents in headline complexity bounds without triggering any kernel error.
+  \item \textbf{Structural opacity:} Hundreds of thousands of machine-generated tactic lines obscure the underlying geometric invariants, preventing human researchers from understanding \emph{why} the algorithm works or where genuine mathematical barriers remain.
 \end{enumerate}
 
-Treating the formal proof both as a mathematical architecture to be explained and as a computational artifact to be audited, this paper makes three contributions:
+We propose treating large machine-generated formalizations not as closed black-box certificates, but as raw mathematical objects subject to a four-layer \emph{post-verification audit} (Table~\ref{tab:methodology}).
+
+\begin{table}[ht]
+\centering
+\caption{Four-layer verification and post-verification audit stack for machine-generated mathematics.}
+\label{tab:methodology}
+\medskip
+{\small
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}@{}}
+\toprule
+Layer & Core Question & Guarantees \& Blind Spots & Instance Here \\
+\midrule
+1.\ Proof Synthesis & Does a formal derivation exist? & Crosses multi-domain barriers at $10^5$-line scale, at the cost of tactic bloat & $540$-pp., $160{,}666$-line lattices proof~\cite{anthropic2026lattices} \\
+2.\ Kernel Check & Is $\Gamma \vdash \varphi$ sound from standard axioms? & Guarantees soundness (Comparator, axiom check), but blind to loose bounds & Lean~4.34.1 kernel (propext, Choice, Quot.sound) \\
+3.\ Complexity \& Spec Audit & Are hypotheses explicit and bounds tight? & Audits the proof DAG to remove silent relaxations on the \emph{unchanged} program & $k^8 \to k^4$ step bound, closed-form $n_0(k)$, $\binom{\delta}{2}$ vs.\ $\delta^2$ (\S\ref{sec:tier1}--\ref{sec:tier2}) \\
+4.\ Structural Distillation & Why does it work in human invariants? & Compresses $10^5$ tactic lines into canonical geometry and sharp open questions & Five-stage guide (\S\ref{sec:architecture}), Pl\"ucker audit \& OQ~\ref{oq:tier3} (\S\ref{sec:tier3}) \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+Applying Layers~3 and~4 to~\cite{anthropic2026lattices}, this paper makes three concrete contributions:
 \begin{itemize}
-  \item \textbf{Intuitive five-stage guide (Section~\ref{sec:architecture}):} We give an accessible, self-contained explanation of the entire $540$-page reduction, showing the exact physical or algebraic obstruction solved by each of its five stages (summarized in Table~\ref{tab:pipeline}).
-  \item \textbf{End-to-end $k^8 \to k^4$ upper-bound compression (Section~\ref{sec:tier1}, Theorem~\ref{thm:tier1}):} Compiling directly in the upstream Lean~4.34.1 workspace~\cite{komissarov2026repo}, we prove that the \emph{unchanged} quantum programs for \MSIS{} and \MLWE{} satisfy certified running-time (step) upper bounds of $2^{c(k^4 (\log_2 n)^2 + k^8)}$ (including an explicit closed-form threshold theorem eliminating the eventual filter $\forall^{\mathrm{f}} n$), and that the headline \MLWE{} theorem holds verbatim with $k^8$ replaced by $k^4$.
-  \item \textbf{Representation-dimension and exterior-algebraic audits (Sections~\ref{sec:tier2}--\ref{sec:tier3}):} Using the upstream Schur--Weyl library and Mathlib's commutative-ring hierarchy, we formalize where a further factor of $(\frac{2k}{k-1})^2$ is lost between Weyl's positive-root formula and the Part~3 size envelope, trace the additive $+O(k^8)$ term to the Cauchy--Binet partition bound in Lemma~16.7, and independently formalize the $k=3$ vs.\ $k=4$ Pl\"ucker blade dichotomy over arbitrary commutative rings and integral domains.
+  \item \textbf{Human-readable five-stage distillation (Section~\ref{sec:architecture}):} We reconstruct a self-contained geometric guide to the entire $540$-page reduction, isolating the exact obstruction solved by each stage (Table~\ref{tab:pipeline}).
+  \item \textbf{End-to-end $k^8 \to k^4$ step upper-bound compression (Section~\ref{sec:tier1}, Theorem~\ref{thm:tier1}):} Compiling directly in the upstream Lean~4.34.1 workspace~\cite{komissarov2026repo}, we prove that the \emph{unchanged} quantum programs for \MSIS{} and \MLWE{} satisfy certified running-time (step) upper bounds of $2^{c(k^4 (\log_2 n)^2 + k^8)}$ (including an explicit closed-form threshold theorem eliminating the eventual filter $\forall^{\mathrm{f}} n$), and that the headline \MLWE{} theorem holds verbatim with $k^8$ replaced by $k^4$.
+  \item \textbf{Representation-dimension and exterior-algebraic audits (Sections~\ref{sec:tier2}--\ref{sec:tier3}):} Using the upstream Schur--Weyl library and Mathlib's ring hierarchy, we formalize where a further factor of $(\frac{2k}{k-1})^2$ is lost between Weyl's positive-root formula and the Part~3 size envelope, trace the additive $+O(k^8)$ term to the Cauchy--Binet partition bound in Lemma~16.7, and independently formalize the $k=3$ vs.\ $k=4$ Pl\"ucker blade dichotomy over arbitrary commutative rings, integral domains, and fields.
 \end{itemize}
 
 \paragraph{Why standardized \MLKEM{} and \MLDSA{} parameters lie outside the theorem hypotheses.}
@@ -211,7 +238,7 @@ We emphasize an essential methodological distinction: our Tier~1 theorem does \e
 In the upstream quantum word-RAM model~\cite{anthropic2026lattices}, from propext, Classical.choice, and Quot.sound alone:
 \begin{enumerate}
   \item \textbf{(Headline Asymptotic \MLWE{} with $k^4$)} The statement \emph{ModuleLWETheorem} (Cases.lean, line~495) holds verbatim with $k^8$ replaced by $k^4$: there exist a quantum program $P$ and $c \in \mathbb{N}$ such that for every $k \ge 1$, eventually for all powers of two $n$, all $\eta \ge 1$, and all $q \in [11 k \eta^2 n, 2^n]$, on all but a $2^{-n/(240 k)}$ fraction of $A$, $P$ solves every instance of \MLWE{}$(A, \eta)$ within $2^{c \cdot k^4 (\log_2 n)^2}$ steps (\emph{moduleLWE\_rank4}).
-  \item \textbf{(Explicit Closed-Form Threshold \MLWE{})} Eliminating the eventual filter $\forall^{\mathrm{f}} n$, the exported theorem \emph{ModuleLWETheorem\_from\_threshold} holds with the explicit closed-form threshold $n_0(k) = 2^{6k(2\lfloor\log_2(6k)\rfloor + 14)}$: uniformly for every $k \ge 1$ and every power of two $n \ge n_0(k)$, $P$ solves \MLWE{}$(A,\eta)$ within $2^{c \cdot (k^4 (\log_2 n)^2 + k^8)}$ steps (\emph{moduleLWE\_from\_threshold}).
+  \item \textbf{(Explicit Closed-Form Threshold \MLWE{})} Eliminating the eventual filter $\forall^{\mathrm{f}} n$, the exported theorem \emph{ModuleLWETheorem\_from\_threshold} holds under the identical noise, modulus, and matrix-fraction quantifiers with the explicit closed-form threshold $n_0(k) = 2^{6k(2\lfloor\log_2(6k)\rfloor + 14)}$: uniformly for every $k \ge 1$, every power of two $n \ge n_0(k)$, all $\eta \ge 1$, and all $q \in [11 k \eta^2 n, 2^n]$, on all but a $2^{-n/(240 k)}$ fraction of $A$, $P$ solves every instance of \MLWE{}$(A,\eta)$ within $2^{c \cdot (k^4 (\log_2 n)^2 + k^8)}$ steps (\emph{moduleLWE\_from\_threshold}).
   \item \textbf{(Uniform \MSIS{} and Growing-Rank Regime)} Uniformly for \emph{all} integers $1 \le d < k$, \emph{all} powers of two $n \ge 32$, and all $q \le 2^n$ with $\mathrm{normBound}(n,d,k,q) < q$, the \MSIS{} solver runs within $2^{c \cdot (k^4 (\log_2 n)^2 + k^8)}$ steps (\emph{moduleSIS\_separated}), and within $2^{2c \cdot k^4 (\log_2 n)^2}$ steps whenever $k^2 \le \log_2 n$ (\emph{moduleSIS\_rank4}). Substituting a growing rank $k(n) = \lfloor\sqrt{\log_2 n}\rfloor$ lowers the proven upper bound from $2^{O(\log^6 n)}$ to $2^{O(\log^4 n)}$ uniformly for all $n \ge 32$ in \MSIS{} (and for all sufficiently large $n$ in \MLWE{}, since $\log_2 n_0(\lfloor\sqrt{\log_2 n}\rfloor) = \Theta(\sqrt{\log n}\log\log n) = o(\log n)$).
 \end{enumerate}
 \end{theorem}
@@ -273,12 +300,12 @@ First, inside the existing formal proof, the $+O(k^8)$ term originates in Lemma~
 Second, as geometric background (see also MaxSlope/Exterior.lean, Remark~25.18), a $g$-dimensional subspace $L \subset K^k$ corresponds to a pure blade $v_1 \wedge \dots \wedge v_g \in \Lambda^g(K^k)$. At $k = 3, g = 2$, every nonzero $2$-vector in $\Lambda^2(K^3)$ defines a single $2$-plane, whereas starting at $k = 4, g = 2$, linear combinations such as $\omega_{\mathrm{symp}} = e_1 \wedge e_2 + e_3 \wedge e_4$ violate the quadratic Klein--Pl\"ucker relation $p_{12}p_{34} - p_{13}p_{24} + p_{14}p_{23} = 0$ and are not pure blades.
 We do \emph{not} claim a proven causal implication from the $k = 4$ Pl\"ucker quadric to the $+O(k^8)$ term (indeed, Lemma~16.7 incurs $+O(\delta^8)$ uniformly across $\delta$); rather, we formalize the exact ring-theoretic $k=3$ vs.\ $k=4$ dichotomy over Mathlib's \emph{CommRing} and \emph{IsDomain} typeclasses (handling both $c_{12} = 0$ and $c_{12} \ne 0$ explicitly) to make Open Question~\ref{oq:tier3} precise:
 
-\begin{proposition}[Scaled Blade Spanning and Pl\"ucker Dichotomy; Checked in Lean~4.34.1]
+\begin{proposition}[Coordinate Blade Spanning and Pl\"ucker Dichotomy; Checked in Lean~4.34.1]
 \label{prop:plucker}
-Let $R$ be any commutative ring.
+Identifying $\Lambda^2(R^3) \cong R^3$ and $\Lambda^2(R^4) \cong R^6$ via explicit Hodge/Pl\"ucker coordinates (\emph{wedge3}, \emph{Blade4}) over any commutative ring $R$:
 \begin{enumerate}
-  \item \textbf{($c_{12}$-scaled decomposition, $c_{12}=0$ unscaled case, and domain saturation at $k = 3$)} For any $\omega = (c_{23}, c_{31}, c_{12}) \in \Lambda^2(R^3)$, let $u_1 = (c_{12}, 0, -c_{23})$ and $u_2 = (0, c_{12}, -c_{31})$. Then $u_1 \wedge u_2 = c_{12} \omega$, $u_1 \wedge \omega = u_2 \wedge \omega = 0$, and every $x \in R^3$ with $x \wedge \omega = 0$ satisfies $c_{12} x = x_1 u_1 + x_2 u_2$ (\emph{rank3\_scaled\_blade\_and\_kernel\_span}). If $c_{12} = 0$, $\omega = (c_{23}, c_{31}, 0) = (-c_{31}, c_{23}, 0) \wedge (0, 0, 1)$ is already an unscaled pure blade over $R$ (\emph{rank3\_c12\_zero\_unscaled\_blade}). Whenever $R$ is an integral domain, $\ker(\cdot \wedge \omega) \subset R^3$ is $R$-saturated in all cases; moreover, if $c_{12} \ne 0$, then $u_1, u_2$ are $R$-linearly independent (\emph{rank3\_kernel\_saturated\_and\_indep}) and $\omega$ factors over $\Frac(R)$ as $(c_{12}^{-1} u_1) \wedge u_2$ (though $\omega$ itself need not be a primitive $R$-blade when $c_{12} \notin R^\times$).
-  \item \textbf{(Klein--Pl\"ucker obstruction at $k = 4$)} Every pure blade $x \wedge y \in \Lambda^2(R^4)$ satisfies $\mathcal{P}(x \wedge y) := p_{12}p_{34} - p_{13}p_{24} + p_{14}p_{23} = 0$, whereas over any nontrivial commutative ring $R$, $\omega_{\mathrm{symp}} = e_1 \wedge e_2 + e_3 \wedge e_4$ has $\mathcal{P}(\omega_{\mathrm{symp}}) = 1 \ne 0$ and is never of the form $x \wedge y$ (\emph{rank4\_symplectic\_not\_decomposable}).
+  \item \textbf{($c_{12}$-scaled decomposition, $c_{12}=0$ unscaled case, and domain saturation at $k = 3$)} For any $\omega = (c_{23}, c_{31}, c_{12}) \in R^3$, let $u_1 = (c_{12}, 0, -c_{23})$ and $u_2 = (0, c_{12}, -c_{31})$. Then $u_1 \wedge u_2 = c_{12} \omega$, $u_1 \wedge \omega = u_2 \wedge \omega = 0$, and every $x \in R^3$ with $x \wedge \omega = 0$ satisfies $c_{12} x = x_1 u_1 + x_2 u_2$ (\emph{rank3\_scaled\_blade\_and\_kernel\_span}). If $c_{12} = 0$, $\omega = (c_{23}, c_{31}, 0) = (-c_{31}, c_{23}, 0) \wedge (0, 0, 1)$ is already an unscaled pure blade over $R$ (\emph{rank3\_c12\_zero\_unscaled\_blade}). Whenever $R$ is an integral domain, $\ker(\cdot \wedge \omega) \subset R^3$ is $R$-saturated in all cases; moreover, if $c_{12} \ne 0$, then $u_1, u_2$ are $R$-linearly independent (\emph{rank3\_kernel\_saturated\_and\_indep}), and over any field $K$ (such as $\Frac(R)$) with $c_{12} \ne 0$, $\omega$ factors directly as $(c_{12}^{-1} u_1) \wedge u_2$ (\emph{rank3\_field\_unscaled\_blade}, though $\omega$ itself need not be a primitive $R$-blade when $c_{12} \notin R^\times$).
+  \item \textbf{(Klein--Pl\"ucker obstruction at $k = 4$)} Every pure blade $x \wedge y \in \mathrm{Blade4}(R)$ satisfies $\mathcal{P}(x \wedge y) := p_{12}p_{34} - p_{13}p_{24} + p_{14}p_{23} = 0$ (\emph{rank4\_pure\_blade\_plucker\_zero}), whereas over any nontrivial commutative ring $R$, $\omega_{\mathrm{symp}} = e_1 \wedge e_2 + e_3 \wedge e_4$ has $\mathcal{P}(\omega_{\mathrm{symp}}) = 1 \ne 0$ and is never of the form $x \wedge y$ (\emph{rank4\_symplectic\_not\_decomposable}).
 \end{enumerate}
 \end{proposition}
 
@@ -289,7 +316,7 @@ Comparing linear slope amplification $\eta m$ heuristically against Part~1's log
 
 \section{Summary of Machine-Checked Artifacts}
 
-Table~\ref{tab:lean} summarizes all Lean~4 modules in the companion repository~\cite{komissarov2026repo}. Every theorem in both the upstream overlay and the zero-dependency arithmetic companion depends solely on Lean's standard axioms (propext, Classical.choice, Quot.sound).
+Table~\ref{tab:lean} summarizes all Lean~4 modules and verification logs in the companion repository~\cite{komissarov2026repo}. Specifically, the Comparator configuration (\nolinkurl{comparator-rank4.json}) checks the five end-to-end cryptographic theorems of Tier~1 against trusted definitions in \nolinkurl{PaperDefs/P01/Rank4Compression.lean} (since Challenge modules import PaperDefs alone), while \nolinkurl{Solution/Rank4Compression.lean} and \nolinkurl{scripts/PrintRank4Axioms.lean} (\nolinkurl{logs/print_axioms_rank4.log}) compile and axiom-audit all $14$ upstream theorems ($5$ in \nolinkurl{Rank4Compression.lean} plus $9$ in \nolinkurl{AlgebraicAudit.lean}) inside the upstream Mathlib workspace. Every theorem in both the upstream overlay and the zero-import arithmetic companion (\nolinkurl{logs/print_axioms_standalone.log}) depends solely on Lean's standard axioms (propext, Classical.choice, Quot.sound).
 
 \begin{table}[ht]
 \centering
@@ -299,15 +326,15 @@ Table~\ref{tab:lean} summarizes all Lean~4 modules in the companion repository~\
 {\small
 \renewcommand{\arraystretch}{1.20}
 \setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}p{0.46\textwidth}lp{0.37\textwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.45\textwidth}l>{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
 \toprule
-Module Path & Toolchain & Verified Statements \\
+Module Path & Toolchain & Verified Scope \\
 \midrule
-PaperDefs/P01/Rank4Compression.lean & Lean~4.34.1 & Trusted definitions of five \MLWE{}/\MSIS{} $\mathrm{rank}^4$ theorems (including explicit threshold) \\
-proof/QL/Minimal/Rank4Compression.lean & Lean~4.34.1 & End-to-end proofs of Theorem~\ref{thm:tier1}(1)--(3) over upstream word-RAM \\
-proof/QL/Minimal/AlgebraicAudit.lean & Lean~4.34.1 & Proofs of Prop.~\ref{prop:tier2} on upstream $\mathrm{dimV}$ and Prop.~\ref{prop:plucker} over arbitrary CommRing / IsDomain \\
-Challenge/, Solution/Rank4Compression.lean & Lean~4.34.1 & Comparator challenge--solution pair (comparator-rank4.json) \\
-standalone/AlgebraicSupplement.lean & Lean~4.34+ & Zero-import integer companion (discrete slope combinatorics \& proxy ratios, $<1\,\mathrm{s}$ check) \\
+PaperDefs/P01/Rank4Compression.lean & Lean~4.34.1 & Trusted definitions of the $5$ Tier-1 \MLWE{}/\MSIS{} $\mathrm{rank}^4$ theorems \\
+proof/QL/Minimal/Rank4Compression.lean & Lean~4.34.1 & End-to-end word-RAM proofs of all $5$ Tier-1 theorems (Theorem~\ref{thm:tier1}(1)--(3)) \\
+proof/QL/Minimal/AlgebraicAudit.lean & Lean~4.34.1 & $9$ theorems: Prop.~\ref{prop:tier2} on $\mathrm{dimV}$ and Prop.~\ref{prop:plucker} over CommRing / IsDomain / Field \\
+Challenge/, Solution/Rank4Compression.lean & Lean~4.34.1 & Comparator pair for the $5$ Tier-1 theorems; Solution + PrintRank4Axioms check all $14$ \\
+standalone/AlgebraicSupplement.lean & Lean~4.34+ & Zero-import integer companion ($14$ discrete slope \& proxy lemmas, $<1\,\mathrm{s}$ check) \\
 \bottomrule
 \end{tabular}
 }

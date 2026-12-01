@@ -16,9 +16,10 @@ import Solution.Rank4Compression
 #print axioms QL.Audit.weyl_dimV_rank2_fourth_power
 #print axioms QL.Audit.weyl_dimV_rank3_cube
 
--- Tier 3: Rank-3 vs Rank-4 Plücker Dichotomy over Arbitrary `CommRing` / `IsDomain`
+-- Tier 3: Rank-3 vs Rank-4 Plücker Dichotomy over Arbitrary `CommRing` / `IsDomain` / `Field`
 #print axioms QL.Audit.rank3_scaled_blade_and_kernel_span
 #print axioms QL.Audit.rank3_c12_zero_unscaled_blade
 #print axioms QL.Audit.rank3_kernel_saturated_and_indep
+#print axioms QL.Audit.rank3_field_unscaled_blade
 #print axioms QL.Audit.rank4_pure_blade_plucker_zero
 #print axioms QL.Audit.rank4_symplectic_not_decomposable

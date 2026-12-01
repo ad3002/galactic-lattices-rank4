@@ -9,12 +9,13 @@ import QL.Minimal.Rows
 import QL.P01.Main.ModuleLWE
 import QL.P01.Decode.Lattice.VJ
 
-/-! # Proof of `rank⁴` Exponent Compression for `Module-SIS` and `Module-LWE`
+/-! # Proof of `rank⁴` Running-Time Upper-Bound Compression for `Module-SIS` and `Module-LWE`
 
 Replaces `ToldDegree.levelAll_shape_le` (`s² a + s⁴ ≤ 2 s⁴ a`, which squares to `4 s⁸ a²`)
 with the exact Cauchy–Schwarz separation `(s² a + s⁴)² ≤ 2 (s⁴ a² + s⁸)` inside `levelAll_pow_le`,
-proving `ModuleLWETheorem_rank4`, `ModuleLWETheorem_separated`, `ModuleSISTheorem_separated`, and
-`ModuleSISTheorem_rank4` directly in Anthropic's quantum word-RAM model (`0` custom axioms).
+proving all five trusted statements (`ModuleLWETheorem_rank4`, `ModuleLWETheorem_separated`,
+`ModuleLWETheorem_from_threshold`, `ModuleSISTheorem_separated`, and `ModuleSISTheorem_rank4`)
+directly in the upstream quantum word-RAM model (`0` custom axioms).
 -/
 
 namespace QL.Minimal

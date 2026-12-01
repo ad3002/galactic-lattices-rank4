@@ -9,5 +9,6 @@
 'QL.Audit.rank3_scaled_blade_and_kernel_span' depends on axioms: [propext, Classical.choice, Quot.sound]
 'QL.Audit.rank3_c12_zero_unscaled_blade' depends on axioms: [propext]
 'QL.Audit.rank3_kernel_saturated_and_indep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QL.Audit.rank3_field_unscaled_blade' depends on axioms: [propext, Classical.choice, Quot.sound]
 'QL.Audit.rank4_pure_blade_plucker_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'QL.Audit.rank4_symplectic_not_decomposable' depends on axioms: [propext, Classical.choice, Quot.sound]
