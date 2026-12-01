@@ -2,7 +2,10 @@
 
 An Intuitive Guide, Formal Complexity Audit, and `rank⁴` Upper-Bound Compression for Galactic Quantum Module-Lattice Algorithms
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24704226.svg)](https://doi.org/10.5281/zenodo.24704226)
+
 - Author: Aleksey Komissarov (Neapolis University, Pafos, Cyprus — `a.komissarov@nup.ac.cy`)
+- Zenodo Record & DOI: [`10.5281/zenodo.24704226`](https://doi.org/10.5281/zenodo.24704226)
 - Paper (PDF, 9 pages): [`paper/galactic_lattices_rank4.pdf`](paper/galactic_lattices_rank4.pdf) ([LaTeX source](paper/galactic_lattices_rank4.tex))
 - Upstream Base: [`anthropics/formal-math/tree/main/lattices`](https://github.com/anthropics/formal-math/tree/main/lattices) (commit `487d559`, `leanprover/lean4:v4.34.1`, Mathlib `d13f23b7`)
 
