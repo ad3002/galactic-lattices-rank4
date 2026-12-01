@@ -1,0 +1,14 @@
+'GalacticLatticesSupplement.domain_nonempty' does not depend on any axioms
+'GalacticLatticesSupplement.hn_maximal_slope_sum_lock' depends on axioms: [propext, Quot.sound]
+'GalacticLatticesSupplement.hn_strict_rank_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GalacticLatticesSupplement.hn_concave_polygon_strict_vertex' depends on axioms: [propext, Quot.sound]
+'GalacticLatticesSupplement.rank2_unique_dense_line' depends on axioms: [propext, Quot.sound]
+'GalacticLatticesSupplement.tensor_signal_beats_blur' depends on axioms: [propext, Quot.sound]
+'GalacticLatticesSupplement.bilinear_exponent_separation' depends on axioms: [propext, Quot.sound]
+'GalacticLatticesSupplement.asymptotic_pure_k4_regime' depends on axioms: [propext, Quot.sound]
+'GalacticLatticesSupplement.k4_L30_108x_benchmark' does not depend on any axioms
+'GalacticLatticesSupplement.reduced_weyl_root_strictly_beats_box' depends on axioms: [propext, Quot.sound]
+'GalacticLatticesSupplement.exact_weyl_compression_factors' does not depend on any axioms
+'GalacticLatticesSupplement.rank3_universal_2blade_decomposition' depends on axioms: [propext, Quot.sound]
+'GalacticLatticesSupplement.rank4_pure_blade_plucker_zero' depends on axioms: [propext, Quot.sound]
+'GalacticLatticesSupplement.rank4_symplectic_not_decomposable' depends on axioms: [propext, Quot.sound]

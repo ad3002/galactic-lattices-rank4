@@ -1,0 +1,10 @@
+{
+  "challenge_module": "Challenge.Rank4Compression",
+  "solution_module": "Solution.Rank4Compression",
+  "theorem_names": [
+    "QL.Minimal.moduleLWE_rank4",
+    "QL.Minimal.moduleLWE_separated",
+    "QL.Minimal.moduleSIS_separated",
+    "QL.Minimal.moduleSIS_rank4"
+  ]
+}
