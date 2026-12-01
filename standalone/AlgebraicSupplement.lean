@@ -3,23 +3,41 @@
   Released under the Apache 2.0 license.
   SPDX-License-Identifier: Apache-2.0
 
-  Standalone Zero-Dependency Lean 4 Certificate:
-  `lean standalone/AlgebraicCompressionSupplement.lean` (0 sorryAx, 0 external imports)
+  Standalone Zero-Dependency Arithmetic Companion (`Lean 4`, 0 external imports):
+  `lean standalone/AlgebraicSupplement.lean` (0 sorryAx, 0 external imports)
 
-  Contents:
+  Scope Note (Exact Type-to-Claim Mapping):
+  This standalone file requires NO Mathlib download and checks ONLY the elementary
+  integer / natural-number combinatorics underlying the complexity audit.
+  For the full upstream `lattices/` + Mathlib formalization (`Lean 4.34.1`), see:
+  - `overlay/proof/QL/Minimal/Rank4Compression.lean`: end-to-end quantum word-RAM upper bounds
+    (`moduleLWE_rank4`, `moduleLWE_separated`, `moduleLWE_from_threshold`, `moduleSIS_separated`,
+    `moduleSIS_rank4`) over `CryptoDefs` / `PaperDefs`.
+  - `overlay/proof/QL/Minimal/AlgebraicAudit.lean`: direct Schur–Weyl dimension bounds on
+    Paper 1's `QL.dimV (ν : Shape δ)` (`weyl_dimV_root_bound`, `weyl_dimV_rank2_fourth_power`,
+    `weyl_dimV_rank3_cube`) and exterior-blade / Plücker syzygies over arbitrary commutative rings
+    and integral domains (`[CommRing R]`, `[IsDomain R]`, `[Nontrivial R]`).
+
+  Contents of this zero-import integer companion:
   1. `hn_maximal_slope_sum_lock` & `hn_strict_rank_ceiling`:
-     Harder–Narasimhan maximal-slope uniqueness from rank modularity and Hadamard degree supermodularity.
+     Discrete arithmetic slope-uniqueness consequences from assumed integer rank modularity
+     (`r_sum + r_inter = r₁ + r₂`) and degree supermodularity (`d₁ + d₂ ≤ d_sum + d_inter`).
   2. `hn_concave_polygon_strict_vertex` & `rank2_unique_dense_line`:
-     Determinant-twist invariance of strict extreme vertices and rank-2 shadow-line elimination.
+     Discrete affine-shift invariance of strict concave vertices (`2 p_curr > p_prev + p_next`)
+     and integer sum exclusion (`2 d₁ > d_M ∧ d₁ + d₂ ≤ d_M → 2 d₂ < d_M`).
   3. `tensor_signal_beats_blur`:
-     Linear column amplification overcoming any fixed log-squared blur ceiling.
+     Elementary natural-number amplification inequality `(B + 1) * η > B` for `η ≥ 1`
+     (illustrating only the arithmetic margin discussed in Open Question 4).
   4. `bilinear_exponent_separation` & `asymptotic_pure_k4_regime`:
-     `(k^2 L + k^4)^2 ≤ 2 k^4 L^2 + 2 k^8` and `≤ 4 k^4 L^2` for all `L ≥ k^2` (`> 108×` at `k = 4, L = 30`).
+     `(k^2 L + k^4)^2 ≤ 2 k^4 L^2 + 2 k^8` and `≤ 4 k^4 L^2` for all `L ≥ k^2`
+     (and normalized exponent-proxy ratio `> 108×` at `k = 4, L = 30`).
   5. `reduced_weyl_root_strictly_beats_box` & `exact_weyl_compression_factors`:
-     Positive roots `|Φ⁺(GL_k)| = k(k - 1)/2` vs `k^2` box bound (`16×` at `k = 2`, `9×` at `k = 3`, `64/9×` at `k = 4`,
-     and `> 774×` combined compression at `k = 4, L = 30`).
+     Arithmetic inequalities comparing `|Φ⁺(GL_k)| = k(k - 1)/2` against `k^2`
+     (normalized proxy ratios `16×` at `k = 2`, `9×` at `k = 3`, `64/9×` at `k = 4`,
+     and `> 774×` combined proxy ratio at `k = 4, L = 30`).
   6. `rank3_universal_2blade_decomposition`, `rank4_pure_blade_plucker_zero`, `rank4_symplectic_not_decomposable`:
-     Identically zero Plücker defect on `Λ²(ℤ³)` vs the Klein–Plücker quadric obstruction on `Λ²(ℤ⁴)`.
+     Coordinate exterior-product identities over `Int` (generalized to arbitrary `[CommRing R]`
+     and `[IsDomain R]` in `overlay/proof/QL/Minimal/AlgebraicAudit.lean`).
 -/
 
 namespace GalacticLatticesSupplement

@@ -1,6 +1,6 @@
 # `galactic-lattices-rank4`
 
-**A Structural Guide and `rank⁴` Exponent Compression for Galactic Quantum Algorithms on Module Lattices**
+**Formal Complexity Audit and `rank⁴` Upper-Bound Compression of Galactic Quantum Module-Lattice Algorithms**
 
 - **Author:** Aleksey Komissarov (Neapolis University, Pafos, Cyprus — `a.komissarov@nup.ac.cy`)
 - **Paper (PDF, 6 pages):** [`paper/galactic_lattices_rank4.pdf`](paper/galactic_lattices_rank4.pdf) ([LaTeX source](paper/galactic_lattices_rank4.tex))
@@ -8,25 +8,29 @@
 
 ---
 
-## Summary of Results
+## Overview
 
-In `PaperDefs/P01/Cases.lean` of `anthropics/formal-math/lattices`, the headline theorems `ModuleSISTheorem` (line 461) and `ModuleLWETheorem` (line 495) state quantum word-RAM running times of:
+Kernel verification guarantees that a formal proof establishes its stated theorem, but it does not guarantee that the complexity bounds extracted along the proof are tight. In `PaperDefs/P01/Cases.lean` of `anthropics/formal-math/lattices`, the headline theorems `ModuleSISTheorem` (line 461) and `ModuleLWETheorem` (line 495) state quantum word-RAM running-time upper bounds of:
 
 $$2^{c \cdot \mathrm{rank}^8 \lfloor \log_2 n \rfloor^2}.$$
 
-This repository provides a concise 6-page mathematical guide to the 540-page proof together with machine-checked Lean 4 proofs establishing a three-tier compression of the $\mathrm{rank}^8$ exponent:
+This repository provides a concise 6-page complexity audit and architectural distillation of the 540-page, 160,666-line Lean 4 formalization together with 12 machine-checked theorems compiled directly in the upstream `lattices/` Mathlib workspace (`0` custom axioms):
 
-1. **Exact `rank⁴` Headline `Module-LWE` Theorem (`overlay/`, Lean 4.34.1 over upstream `CryptoDefs` & `PaperDefs`):**
-   Tracing the proof to `proof/QL/Minimal/ToldDegree.lean:50` (`levelAll_shape_le`), the `rank^8 * (lg n)^2` coupling arises solely from applying `s^2 * a + s^4 ≤ 2 * s^4 * a` prior to squaring inside `levelAll_pow_le`. Keeping the Cauchy–Schwarz separation `(s^2 * a + s^4)^2 ≤ 2 * (s^4 * a^2 + s^8)` on the **identical** quantum program source proves:
-   - **`QL.Minimal.moduleLWE_rank4 : QL.Minimal.ModuleLWETheorem_rank4`** — identical character-for-character to `QL.Minimal.ModuleLWETheorem` in `PaperDefs/P01/Cases.lean`, with `time := 2 ^ (c * rank ^ 8 * n.log2 ^ 2)` replaced by **`time := 2 ^ (c * rank ^ 4 * n.log2 ^ 2)`**.
-   - **`QL.Minimal.moduleLWE_separated` & `QL.Minimal.moduleSIS_separated`** — uniform running time `2 ^ (c * (rank ^ 4 * n.log2 ^ 2 + rank ^ 8))` (lowering growing-rank complexity at `rank = Θ(√log n)` from `2^Θ(log^6 n)` to `2^Θ(log^4 n)`).
-   - **`QL.Minimal.moduleSIS_rank4`** — running time `2 ^ (c * columns ^ 4 * n.log2 ^ 2)` for all powers of two `n ≥ 32` with `columns ^ 2 ≤ n.log2`.
+1. **Tier 1 — End-to-End `rank⁸ → rank⁴` Upper-Bound Compression (`overlay/proof/QL/Minimal/Rank4Compression.lean`):**
+   Without modifying the underlying quantum programs (`Machine.Source`), we trace the `rank⁸ · (lg n)²` coupling to a single monomial relaxation `s² a + s⁴ ≤ 2 s⁴ a` in `proof/QL/Minimal/ToldDegree.lean:50` (`levelAll_shape_le`) applied prior to squaring in `levelAll_pow_le`. Keeping `Y := s² a + s⁴` and applying Cauchy–Schwarz `(s² a + s⁴)² ≤ 2 (s⁴ a² + s⁸)` establishes five sharpened upper-bound theorems over `PaperDefs.P01.Cases`:
+   - **`QL.Minimal.moduleLWE_rank4 : QL.Minimal.ModuleLWETheorem_rank4`** — identical character-for-character to `QL.Minimal.ModuleLWETheorem` (`Cases.lean:495`), with `time := 2 ^ (c * rank ^ 8 * n.log2 ^ 2)` replaced verbatim by **`time := 2 ^ (c * rank ^ 4 * n.log2 ^ 2)`**.
+   - **`QL.Minimal.moduleLWE_from_threshold : QL.Minimal.ModuleLWETheorem_from_threshold`** — eliminates the eventual filter `∀ᶠ n` and proves uniform applicability for every `rank ≥ 1` and every power-of-two degree above the explicit closed-form threshold **`n ≥ 2 ^ (6 * rank * (2 * (6 * rank).log2 + 14))`** (`2^240` at `rank = 2`, distinct from the specialized `2^29` family threshold of Section 12.5) within **`2 ^ (c * (rank ^ 4 * n.log2 ^ 2 + rank ^ 8))`** steps.
+   - **`QL.Minimal.moduleLWE_separated : QL.Minimal.ModuleLWETheorem_separated`** — eventual filter form with upper bound `2 ^ (c * (rank ^ 4 * n.log2 ^ 2 + rank ^ 8))`.
+   - **`QL.Minimal.moduleSIS_separated : QL.Minimal.ModuleSISTheorem_separated`** — uniform upper bound **`2 ^ (c * (columns ^ 4 * n.log2 ^ 2 + columns ^ 8))`** for *all* shapes `1 ≤ rows < columns` and *all* powers of two `n ≥ 32`.
+   - **`QL.Minimal.moduleSIS_rank4 : QL.Minimal.ModuleSISTheorem_rank4`** — pure `2 ^ (c * columns ^ 4 * n.log2 ^ 2)` upper bound whenever `columns ^ 2 ≤ n.log2`. For growing rank `k(n) = ⌊√log₂ n⌋`, this tightens the proven upper bound from **`2^{O(log⁶ n)}` to `2^{O(log⁴ n)}`** (upper bounds `O`, as no matching lower bounds are claimed).
 
-2. **Reduced `GL_k` Positive-Root Compression (`standalone/AlgebraicSupplement.lean`):**
-   On reduced Young diagrams (`ν_δ = 0`, `Boot/Slack.lean:274`), Weyl's dimension formula multiplies over the `δ(δ - 1)/2` positive roots of `GL_δ` rather than the `δ^2` box bound `(2D + 1)^(δ^2)` (`Approx/Output.lean:110`), reducing the leading squared Schur–Weyl exponent factor by `(2δ / (δ - 1))^2` (**`16×` at `δ = 2`, `9×` at `δ = 3`, `64/9 ≈ 7.11×` at `δ = 4`, and `774.3×` combined at `δ = 4, L = 30`**).
+2. **Tier 2 — Upstream Schur–Weyl `dimV` Envelope Audit (`overlay/proof/QL/Minimal/AlgebraicAudit.lean`):**
+   Although `proof/QL/P01/Weyl/Dim.lean:691` already proves `dimV ν ≤ (1 + ν.cols) ^ (δ * (δ - 1) / 2)` on Paper 1's `Shape δ`, downstream envelope lemmas (`Data/Flag.lean:143`, `Claims/Closing.lean:231`, `Messages.lean:81`) relax the positive-root exponent `δ(δ - 1)/2` to `δ²`. Directly on upstream `QL.dimV`, we verify `weyl_dimV_root_bound`, `weyl_dimV_rank2_fourth_power` (`(dimV ν)⁴ ≤ (2D + 1)⁴` at `δ = 2`), and `weyl_dimV_rank3_cube` (`(dimV ν)³ ≤ (2D + 1)⁹` at `δ = 3`), quantifying a `(2δ / (δ - 1))²` inflation in the normalized squared-dimension proxy (`16×` at `δ = 2`, `9×` at `δ = 3`, `64/9 ≈ 7.11×` at `δ = 4`).
 
-3. **The `k = 3` vs. `k = 4` Grassmannian Plücker Boundary (`standalone/AlgebraicSupplement.lean`):**
-   We isolate the residual additive `+ O(rank^8)` term in `QL/P01/Boot/Slack.lean:164` (`small_le`, Lemma 16.7), prove that the Plücker defect vanishes identically on `Λ²(R³)` (`u₁ ∧ u₂ = c₁₂ • ω`, so `rank = 3` has zero quadratic Plücker relations), and contrast it with the symplectic obstruction on `Λ²(ℤ⁴)`.
+3. **Tier 3 — Origin of `+O(rank⁸)` & Polymorphic Plücker Audit (`overlay/proof/QL/Minimal/AlgebraicAudit.lean`):**
+   We locate the additive `+O(rank⁸)` term in Lemma 16.7 (`Boot/Slack.lean:164`, `small_le`) and formalize over arbitrary Mathlib commutative rings and integral domains (`[CommRing R]`, `[IsDomain R]`, `[Nontrivial R]`):
+   - `rank3_scaled_blade_and_kernel_span` & `rank3_kernel_saturated_and_indep`: the `c₁₂`-scaled blade identity `u₁ ∧ u₂ = c₁₂ • ω`, scaled spanning `c₁₂ • x = x₁ • u₁ + x₂ • u₂`, and `R`-saturation of `ker(· ∧ ω) ⊂ R³` over any integral domain (distinguishing scaled ring decompositions over `𝒪` from unscaled blades over `Frac(𝒪)`).
+   - `rank4_pure_blade_plucker_zero` & `rank4_symplectic_not_decomposable`: vanishing of the Klein–Plücker quadric on every pure blade in `Λ²(R⁴)` vs. non-decomposability of `e₁ ∧ e₂ + e₃ ∧ e₄` over any nontrivial commutative ring.
 
 ---
 
@@ -34,20 +38,15 @@ This repository provides a concise 6-page mathematical guide to the 540-page pro
 
 | Path | Description |
 | :--- | :--- |
-| [`paper/galactic_lattices_rank4.pdf`](paper/galactic_lattices_rank4.pdf) | 6-page structural guide and technical note (with LaTeX source) |
-| [`overlay/PaperDefs/P01/Rank4Compression.lean`](overlay/PaperDefs/P01/Rank4Compression.lean) | Trusted statement definitions importing `PaperDefs.P01.Cases` alone |
-| [`overlay/proof/QL/Minimal/Rank4Compression.lean`](overlay/proof/QL/Minimal/Rank4Compression.lean) | Proofs of the four compressed theorems in `Lean 4.34.1` |
+| [`paper/galactic_lattices_rank4.pdf`](paper/galactic_lattices_rank4.pdf) | 6-page complexity audit and structural guide ([LaTeX source](paper/galactic_lattices_rank4.tex)) |
+| [`overlay/PaperDefs/P01/Rank4Compression.lean`](overlay/PaperDefs/P01/Rank4Compression.lean) | Trusted statement definitions of the five `rank⁴` theorems (including explicit closed-form threshold) |
+| [`overlay/proof/QL/Minimal/Rank4Compression.lean`](overlay/proof/QL/Minimal/Rank4Compression.lean) | End-to-end proofs of all five Tier-1 word-RAM upper-bound theorems (`Lean 4.34.1`) |
+| [`overlay/proof/QL/Minimal/AlgebraicAudit.lean`](overlay/proof/QL/Minimal/AlgebraicAudit.lean) | Tier-2 proofs on upstream `QL.dimV` and Tier-3 Plücker theorems over arbitrary `[CommRing R]` / `[IsDomain R]` |
 | [`overlay/Challenge/Rank4Compression.lean`](overlay/Challenge/Rank4Compression.lean), [`overlay/Solution/Rank4Compression.lean`](overlay/Solution/Rank4Compression.lean) | `Comparator` challenge–solution pair & [`comparator-rank4.json`](overlay/comparator-rank4.json) |
-| [`standalone/AlgebraicSupplement.lean`](standalone/AlgebraicSupplement.lean) | Zero-dependency Lean 4 file verifying HN uniqueness, Weyl root bounds, and Plücker theorems in `< 1s` |
-| [`logs/print_axioms_rank4.log`](logs/print_axioms_rank4.log) | Output of `lake env lean scripts/PrintRank4Axioms.lean` (`[propext, Classical.choice, Quot.sound]`) |
+| [`standalone/AlgebraicSupplement.lean`](standalone/AlgebraicSupplement.lean) | Zero-import integer companion (discrete slope combinatorics & normalized proxy ratios, `< 1s` check) |
+| [`logs/print_axioms_rank4.log`](logs/print_axioms_rank4.log) | Output of `lake env lean scripts/PrintRank4Axioms.lean` (`12` upstream theorems, standard axioms only) |
 
-### 1. Instant Standalone Check (`< 1` second, no Mathlib download required)
-
-```bash
-lean standalone/AlgebraicSupplement.lean
-```
-
-### 2. Full Check Over `anthropics/formal-math/lattices` (`Lean 4.34.1`)
+### 1. Full Verification Over `anthropics/formal-math/lattices` (`Lean 4.34.1`)
 
 ```bash
 git clone https://github.com/anthropics/formal-math.git
@@ -62,6 +61,12 @@ lake env lean scripts/PrintRank4Axioms.lean
 
 Every theorem depends solely on `[propext, Classical.choice, Quot.sound]`.
 
+### 2. Optional Zero-Dependency Arithmetic Companion (`< 1` second, no Mathlib download)
+
+```bash
+lean standalone/AlgebraicSupplement.lean
+```
+
 ## Disclosure & License
 
-Mathematical exploration, Lean 4 formalization, and manuscript drafting were carried out by the author in collaboration with *Gemini 4 Carbon*, with all formal proofs verified by the Lean 4 kernel. Code is released under the [Apache-2.0 License](LICENSE).
+In accordance with COPE and IACR authorship policies, the author discloses that mathematical audit, Lean 4 formalization, and manuscript drafting were carried out in close collaboration with *Gemini 4 Carbon*, with all formal proofs independently verified by the Lean 4 kernel. Code is released under the [Apache-2.0 License](LICENSE).

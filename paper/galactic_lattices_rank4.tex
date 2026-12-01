@@ -2,18 +2,19 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[margin=1.05in]{geometry}
+\usepackage[margin=1.02in]{geometry}
 \usepackage{amsmath,mathtools,amsthm}
 \usepackage{newpxtext}
 \usepackage{newpxmath}
 \usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{microtype}
+\emergencystretch=1.5em
 \usepackage[dvipsnames]{xcolor}
 \usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=ForestGreen,urlcolor=RoyalBlue]{hyperref}
 \urlstyle{rm}
 
-\linespread{1.06}
+\linespread{1.03}
 \setlength{\parskip}{3pt plus 1pt minus 1pt}
 \setlist[enumerate]{topsep=4pt,itemsep=3pt,parsep=1pt}
 \setlist[itemize]{topsep=4pt,itemsep=3pt,parsep=1pt}
@@ -21,7 +22,8 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
-\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{openquestion}[theorem]{Open Question}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -37,9 +39,10 @@
 \DeclareMathOperator{\rk}{rank}
 \DeclareMathOperator{\GL}{GL}
 \DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Frac}{Frac}
 
-\title{\textbf{A Structural Guide and $\mathrm{rank}^4$ Exponent Compression for\\
-Galactic Quantum Algorithms on Module Lattices}}
+\title{\textbf{Formal Complexity Audit and $\mathrm{rank}^4$ Upper-Bound Compression\\
+of Galactic Quantum Module-Lattice Algorithms}}
 
 \author{Aleksey Komissarov\\[3pt]
 {\normalsize Neapolis University, Pafos, Cyprus}\\
@@ -52,39 +55,42 @@ Galactic Quantum Algorithms on Module Lattices}}
 
 \begin{abstract}
 \noindent
-We give a concise mathematical guide and a formal exponent compression for the $540$-page, $160{,}666$-line Lean~4 monograph \emph{Galactic quasi-polynomial quantum algorithms for integral and module lattices}~\cite{anthropic2026lattices}.
-In the headline statements for \MSIS{} and search \MLWE{} over power-of-two cyclotomic rings of degree $n = 2^a$ and module rank $k$, the published formalization asserts quantum running times of $2^{c \cdot k^8 \lfloor\log_2 n\rfloor^2}$.
-Tracing the proof graph to the word-RAM level bound in Paper~1, we show that the $k^8 \lfloor\log_2 n\rfloor^2$ coupling is an artifact of applying the coarse monomial inequality $k^2 a + k^4 \le 2 k^4 a$ prior to squaring.
-Compiling directly in the upstream Lean~4.34.1 workspace from the standard axioms (\emph{propext}, \emph{Classical.choice}, \emph{Quot.sound}) without modifying a single gate of the underlying quantum programs, we prove that both algorithms run in time
+Kernel verification guarantees that a formal proof establishes its stated theorem, but it does not guarantee that the complexity bounds extracted along the proof are tight.
+We perform a formal complexity audit and structural distillation of the $540$-page, $160{,}666$-line Lean~4 monograph \emph{Galactic quasi-polynomial quantum algorithms for integral and module lattices}~\cite{anthropic2026lattices}.
+In the headline statements for \MSIS{} and search \MLWE{} over power-of-two cyclotomic rings of degree $n = 2^a$ and module rank $k$, the published formalization proves quantum running-time upper bounds of $2^{c \cdot k^8 \lfloor\log_2 n\rfloor^2}$.
+Tracing the proof graph to the word-RAM execution wrapper in Paper~1, we show that the $k^8 \lfloor\log_2 n\rfloor^2$ coupling arises solely from applying the coarse monomial inequality $k^2 a + k^4 \le 2 k^4 a$ prior to squaring.
+Compiling directly in the upstream Lean~4.34.1 workspace from the standard axioms (propext, Classical.choice, Quot.sound) without modifying the underlying quantum programs, we prove that their certified step and qubit upper bounds tighten to
 \[
-  2^{c \cdot (k^4 \lfloor\log_2 n\rfloor^2 + k^8)},
+  2^{c \cdot (k^4 \lfloor\log_2 n\rfloor^2 + k^8)}
 \]
-and consequently that the headline \MLWE{} theorem holds \emph{verbatim} with $k^8$ replaced by $k^4$:
-\[
-  T_{\text{Module-LWE}}(n, k) \;=\; 2^{c \cdot k^4 \lfloor\log_2 n\rfloor^2}.
-\]
-For growing module rank $k = \Theta(\sqrt{\log n})$, this lowers the quantum complexity from $2^{\Theta(\log^6 n)}$ to $2^{\Theta(\log^4 n)}$; at $k = 4$ and $\log_2 n + 1 = 30$, the separated exponent is $108.9\times$ smaller prior to constant factors.
-Second, replacing the naive $(2D+1)^{k^2}$ box bound on Schur--Weyl representations $V_\nu$ by Weyl's dimension formula over the $\binom{k}{2}$ positive roots of $\GL_k$ on reduced diagrams ($\nu_k = 0$) shrinks the leading squared dimension exponent by $(\frac{2k}{k-1})^2$ ($16\times$ at $k=2$, $9\times$ at $k=3$, $7.11\times$ at $k=4$, and $774.3\times$ combined at $k=4, L=30$).
-Third, we isolate the source of the residual additive $+k^8$ term in the Cauchy--Binet partition sum of Section~16.2, prove that the Grassmannian Pl\"ucker defect vanishes identically at $k = 3$ while igniting at $k = 4$, and formulate a Signal-vs-Blur conjecture compressing the full exponent to $O(k^4 \log^2(n k))$.
+both uniformly for all $n \ge 32$ in \MSIS{} and uniformly above the explicit degree threshold $n_0(k)$ in \MLWE{}.
+In particular, the headline asymptotic \MLWE{} theorem holds \emph{verbatim} with $k^8$ replaced by $k^4$, i.e., with upper bound $2^{c \cdot k^4 \lfloor\log_2 n\rfloor^2}$, and for growing rank $k(n) = \lfloor\sqrt{\log_2 n}\rfloor$ the proven upper bound drops from $2^{O(\log^6 n)}$ to $2^{O(\log^4 n)}$.
+Beyond this end-to-end theorem, we formalize two representation-theoretic and exterior-algebraic audits in the upstream Mathlib environment: (i)~we locate a second relaxation inside Part~3 where Paper~1's own Weyl bound $\dim V_\nu \le (2D+1)^{\delta(\delta-1)/2}$ is weakened to $(2D+1)^{\delta^2}$, inflating the squared dimension proxy by $(\frac{2\delta}{\delta-1})^2$ ($16\times$ at $\delta=2$, $9\times$ at $\delta=3$, $7.11\times$ at $\delta=4$); and (ii)~we formalize over arbitrary commutative rings and integral domains the classical Pl\"ucker dichotomy between $\Lambda^2(R^3)$ and $\Lambda^2(R^4)$ alongside the Cauchy--Binet origin of the residual $+k^8$ term.
 \end{abstract}
 
-\section{Introduction and Practical Cryptographic Scope}
+\section{Introduction: Auditing Machine-Generated Formal Proofs}
 
-The formalization released in~\cite{anthropic2026lattices} establishes worst-case and average-case quasi-polynomial quantum algorithms ($2^{O_k(\log^2 n)}$) for fixed-rank module lattice problems over $\OO_{2n} = \ZZ[\zeta_{2n}]$ ($n = 2^a$).
-Because navigating $540$ pages of dense machine-generated proofs is challenging for both cryptographers and formal-methods researchers, this short paper provides:
+The formalization released in~\cite{anthropic2026lattices} establishes worst-case and average-case quasi-polynomial quantum upper bounds ($2^{O_k(\log^2 n)}$) for fixed-rank module lattice problems over $\OO_{2n} = \ZZ[\zeta_{2n}]$ ($n = 2^a$).
+At the same time, $160{,}666$ lines of dense machine-generated Lean~4 code illustrate a new methodological phenomenon: a formally verified proof can be $100\%$ sound while silently losing large polynomial factors in the exponents of its headline theorems due to convenient algebraic relaxations inside intermediate wrapper lemmas.
+
+Treating the formal proof graph itself as an object of mathematical audit, this note makes three contributions, carefully distinguishing end-to-end complexity theorems from structural bottleneck diagnostics:
 \begin{enumerate}
-  \item \textbf{A five-step architectural distillation (Section~\ref{sec:architecture}):} a self-contained explanation of how Parts~1--3 of Paper~1 fit together, and why deployed standards (\MLKEM{} and \MLDSA{}) lie orders of magnitude outside the theorem's hypotheses.
-  \item \textbf{Machine-checked $k^8 \to k^4$ compression (Sections~\ref{sec:tier1}--\ref{sec:tier3}):} an exact audit of how every power of the rank $k$ enters the runtime, accompanied by Lean~4 proofs compiled directly against the upstream definitions~\cite{komissarov2026repo}.
+  \item \textbf{End-to-end $k^8 \to k^4$ upper-bound compression (Section~\ref{sec:tier1}, Theorem~\ref{thm:tier1}):} We prove directly in the upstream Lean~4.34.1 workspace~\cite{komissarov2026repo} that the \emph{unchanged} quantum programs for \MSIS{} and \MLWE{} satisfy upper bounds of $2^{c(k^4 (\log_2 n)^2 + k^8)}$, and that the headline \MLWE{} theorem holds verbatim with $k^8$ replaced by $k^4$.
+  \item \textbf{Concise five-stage architectural guide and parameter audit (Section~\ref{sec:architecture}):} We distill Parts~1--3 of Paper~1 into five algebraic mechanisms and verify against NIST FIPS~203~\cite{nist2024fips203} why standardized \MLKEM{} and \MLDSA{} parameters lie orders of magnitude outside both the general and specialized theorem thresholds.
+  \item \textbf{Representation-dimension and Pl\"ucker audits (Sections~\ref{sec:tier2}--\ref{sec:tier3}):} Using the upstream Schur--Weyl library and Mathlib's commutative-ring hierarchy, we formalize where a further factor of $(\frac{2k}{k-1})^2$ is lost between Weyl's positive-root formula and the Part~3 size envelope, and isolate the Cauchy--Binet partition sum responsible for the residual $+O(k^8)$ term.
 \end{enumerate}
 
-\paragraph{Why deployed \MLKEM{} and \MLDSA{} parameters are unaffected.}
-The headline search \MLWE{} theorem requires two quantitative conditions on the ring degree $n$, rank $k$, noise bound $\eta$, and modulus $q$:
-\[
-  q \;\in\; \bigl[11 k \eta^2 n,\; 2^n\bigr]
-  \qquad\text{and}\qquad
-  n \;\ge\; n_0(k) \;\ge\; 2^{6k(2\lfloor\log_2(6k)\rfloor + 14)}.
-\]
-For NIST \MLKEM{}-512 ($k = 2, \eta = 2, n = 256, q = 3329$), the modulus condition already demands $q \ge 11 \cdot 2 \cdot 4 \cdot 256 = 22{,}528 > 3329$ ($6.8\times$ above the actual prime), while the explicit threshold for \MLKEM{}-like parameter families in Section~12.5 requires $n \ge 2^{29} = 536{,}870{,}912$ (versus $n = 256$). The algorithms are therefore strictly asymptotic (``galactic'') and do not threaten standardized post-quantum deployments.
+\paragraph{Why standardized \MLKEM{} and \MLDSA{} deployments are unaffected.}
+It is instructive to separate two distinct degree thresholds in Paper~1's formalization (Cases.lean):
+\begin{itemize}
+  \item \textbf{General bounded \MLWE{}:} The general-rank proof (ModuleLWE.lean, line~107) sets $\max\bigl(2^{6k(2\lfloor\log_2(6k)\rfloor + 14)},\; \mathrm{fromN}(2k, \eta_k)\bigr)$; since $\mathrm{fromN}(2k, \eta_k) = O(k^2)$ (EndNumbers.lean, line~104) is strictly dominated for every $k \ge 1$, the exact closed-form threshold is
+  \[
+    n_0(k) \;:=\; 2^{6k(2\lfloor\log_2(6k)\rfloor + 14)}.
+  \]
+  Already at $k = 2$, $n_0(2) = 2^{12(2\lfloor\log_2 12\rfloor + 14)} = 2^{240}$.
+  \item \textbf{Specialized \MLKEM{}-like parameter families:} Section~12.5 (Cases.lean, line~511) gives a tighter specialized analysis for centered-binomial parameter sets of fixed ranks $k \in \{2,3,4\}$, lowering the degree requirement from $2^{240}$ to $n \ge 2^{29} = 536{,}870{,}912$ for key recovery ($n \ge 2^{30}$ for ciphertext recovery and \MLDSA{}-like families) with $q \ge 13n$.
+\end{itemize}
+In NIST FIPS~203~\cite{nist2024fips203}, \MLKEM{}-512 specifies $k = 2$, $n = 256$, $q = 3329$, and centered-binomial parameters $(\eta_1, \eta_2) = (3, 2)$ (while \MLKEM{}-768 and \MLKEM{}-1024 use $\eta_1 = \eta_2 = 2$). Even against $n = 256$, the degree threshold $2^{29}$ exceeds real parameters by a factor of $2^{21}$, and the general modulus condition at $\eta = \max(\eta_1,\eta_2) = 3$ requires $q \ge 11 \cdot 2 \cdot 9 \cdot 256 = 50{,}688 > 3329$ ($15.2\times$ above $q$; even at $\eta_2 = 2$, $22{,}528 > 3329$ by $6.8\times$). Thus the results are strictly asymptotic and have no impact on deployed cryptography.
 
 \section{The 540-Page Proof in Five Structural Ingredients}
 \label{sec:architecture}
@@ -93,173 +99,145 @@ Paper~1 reduces search \MSIS{} and \MLWE{} of module rank $k$ over $\OO_{2n}$ to
 
 \begin{enumerate}
   \item \textbf{Real--Dyadic Norm Halving on Integral Lattices (Part~1, Sections~2--9).}
-  Classical lattice reduction sees only the real Gram matrix $G \in \Sym_m^+(\RR)$, whereas odd-$q$ moduli are blind to $2$-adic parity. Part~1 combines Euclidean norm control with residue structure in $\ZZ^m / 2\ZZ^m$ and $\ZZ^m / 4\ZZ^m$ (the $2$-torsion sign group) to iteratively halve vector norms on integral lattices.
+  Classical lattice reduction tracks only the real quadratic form $G \in \Sym_m^+(\RR)$, whereas odd-$q$ moduli carry no $2$-adic parity information. Part~1 combines Euclidean norm control with residue classes in $\ZZ^m / 2\ZZ^m$ and $\ZZ^m / 4\ZZ^m$ (the $2$-torsion sign group) to iteratively halve vector norms on integral lattices.
 
   \item \textbf{Multi-Copy Coherent Coset Collimation (Part~1).}
-  A single quantum coset state $|H + x_0\rangle$ carries zero information under either standard or Fourier measurement due to random coset phase shifts (Heisenberg duality). Pairing coherent copies via reversible addition $|H + x_0\rangle^{\otimes 2} \mapsto |H + x_0\rangle \otimes |H\rangle$ cancels the unknown shift $x_0$ on the difference register while doubling character phases modulo~$2^r$.
+  A single quantum coset state $|H + x_0\rangle$ yields uniform uninformative marginals under both standard and Fourier measurement due to unknown coset phase shifts (Heisenberg duality). Pairing coherent copies via reversible addition $|H + x_0\rangle^{\otimes 2} \mapsto |H + x_0\rangle \otimes |H\rangle$ cancels $x_0$ on the difference register while doubling character phases modulo~$2^r$.
 
   \item \textbf{Reversible Syndrome Uncomputation and the BDD--Gaussian Bootstrap (Theorem~1.1, Corollary~9.9).}
-  Quantum Fourier interference collapses if any syndrome or witness ancilla remains entangled with the lattice state, or if in-superposition decoding operates below the unstructured Grover threshold. Part~1 closes this loop by alternating bounded-distance decoding (BDD) and Gaussian sampling across dyadic scales, sampling discrete Gaussians on any integral lattice of dimension $m$ and bit-size $B$ in quantum time $2^{c_1 (\log_2 m)^2} B^{c_1}$.
+  Quantum Fourier interference fails if any witness or syndrome ancilla remains entangled with the lattice state, or if coherent decoding operates below the unstructured Grover radius. Part~1 discharges this by alternating bounded-distance decoding and Gaussian sampling across dyadic scales, achieving discrete Gaussian sampling on any integral lattice of dimension $m$ and bit-size $B$ within $2^{c_1 (\log_2 m)^2} B^{c_1}$ quantum steps.
 
   \item \textbf{Harder--Narasimhan Canonical Slope Filtration and Tower Descent (Part~2, Sections~10--13).}
-  Descending the cyclotomic tower $\OO_{2N} \to \OO_N \to \dots \to \ZZ$ on a module lattice $M$ of rank $k$ fails if one searches for submodules by determinant alone: unimodular transformations create an exponential crowd of fake determinant shadows.
-  Part~2 eliminates all non-canonical shadows via the Harder--Narasimhan concave polygon $p_M : \{0,\dots,k\} \to \RR$, ordering saturated submodules $L \subseteq M$ by normalized slope $\mu(L) = -\frac{\log\det(L)}{\rk(L)}$.
+  Descending the cyclotomic tower $\OO_{2N} \to \OO_N \to \dots \to \ZZ$ on a module lattice $M$ of rank $k$ fails if one searches for submodules by determinant alone, because unimodular transformations create an exponential family of non-canonical determinant shadows.
+  Part~2 eliminates these shadows via the Harder--Narasimhan concave polygon $p_M : \{0,\dots,k\} \to \RR$, ordering saturated submodules $L \subseteq M$ by slope $\mu(L) = -\frac{\log\det(L)}{\rk(L)}$.
   By rank modularity $r(L_1 + L_2) + r(L_1 \cap L_2) = r(L_1) + r(L_2)$ and Hadamard degree supermodularity
   \[
     \deg(L_1 + L_2) + \deg(L_1 \cap L_2) \;\ge\; \deg(L_1) + \deg(L_2) \qquad \bigl(\deg(L) := -\log\det(L)\bigr),
   \]
-  if two submodules $L_1, L_2$ both attain the global maximum slope $\mu_*$, then $L_1 + L_2$ also attains $\mu_*$. Thus there is a \emph{unique} maximal-rank destabilizing submodule $L_{\max}$ at the first extreme vertex $2 p_M(g) > p_M(g-1) + p_M(g+1)$. Once semistable factors of rank $\le 2$ are isolated, recursive subfield descent $2N \to N$ solves rank-$2$ queries in time $2^{O(\log^2 n)}$.
+  if $L_1, L_2 \subseteq M$ both achieve the global maximum slope $\mu_*$, then $L_1 + L_2$ also achieves $\mu_*$. This locks a \emph{unique} maximal-rank destabilizing submodule $L_{\max}$ at the first extreme vertex $2 p_M(g) > p_M(g-1) + p_M(g+1)$. Once semistable factors of rank $\le 2$ are isolated, recursive subfield descent $2N \to N$ solves rank-$2$ instances in $2^{O(\log^2 n)}$ steps.
 
   \item \textbf{Schur--Weyl Tensor Amplification vs.\ Quantum Blur (Part~3, Sections~14--22).}
-  Part~1's integral sampler blurs norms by $2^{\Theta(\log^2 d)}$ in dimension $d$. If $L_{\max} \subset M$ exceeds $\mu(M)$ by a small gap $\eta \in (0,1]$, direct sampling on $M$ or $\Lambda^g(M)$ is blind whenever $\eta \ll \log^2 N$.
-  Part~3 passes to the Schur--Weyl representation lattice $L_\nu(U) \subset V_\nu$ indexed by a Young diagram $\nu$ of $k$ rows and at most $D$ columns:
-  \begin{itemize}
-    \item \emph{Linear signal gain:} the slope advantage scales linearly with column horizon, $\mathrm{Signal}(D) = \Theta(\eta D)$;
-    \item \emph{Logarithmic dimension growth:} $\dim V_\nu$ is polynomial in $D$ of degree $O(k^2)$, so $\log_2(\dim_\ZZ L_\nu(U)) = \log_2 N + O(k^2 \log_2 D)$ grows only logarithmically in $D$.
-  \end{itemize}
+  Part~1's integral sampler incurs an approximation factor $2^{\Theta(\log^2 d)}$ in dimension $d$, blinding direct sampling on $M$ whenever a submodule's slope excess $\eta \in (0,1]$ satisfies $\eta \ll \log^2 N$.
+  Part~3 passes to the Schur--Weyl representation lattice $L_\nu(U) \subset V_\nu$ indexed by a Young diagram $\nu$ of $k$ rows and $\le D$ columns: the slope advantage scales \emph{linearly} as $\Theta(\eta D)$, whereas $\log_2(\dim_\ZZ L_\nu(U)) = \log_2 N + O(k^2 \log_2 D)$ grows only \emph{logarithmically} in $D$.
 \end{enumerate}
 
-\section{Tier 1: Unconditional $\mathrm{rank}^8 \to \mathrm{rank}^4$ Separation}
+\section{Tier 1: End-to-End \texorpdfstring{$\mathrm{rank}^8 \to \mathrm{rank}^4$}{rank\^{}8 to rank\^{}4} Upper-Bound Compression}
 \label{sec:tier1}
 
-Tracing the headline \MSIS{} and \MLWE{} theorems from Paper~1's Theorem~D(a) down to the quantum word-RAM execution wrapper reveals the exact origin of the $k^8$ exponent:
+We emphasize a key distinction: our Tier~1 result does \emph{not} alter the quantum programs constructed in~\cite{anthropic2026lattices}, nor does it claim lower bounds on their intrinsic complexity. Rather, it removes an artificial exponent inflation in the proof of their certified step and qubit upper bounds:
 
 \begin{enumerate}
-  \item The oracle-instantiated budget exponent of Theorem~D(a) at degree $n = 2^a$ and rank $s$ is
-  \[
-    \mathrm{budgetExp}(n, s) \;=\; \bigl(s^2 (a + 1) + s^4\bigr)^2,
-  \]
-  and the context bound preserves $2^{2c (s^2 a + s^4)^2}$.
-  \item The general machine bound \emph{levelAll\_pow\_le} proves, for any $Y \ge s^2 a + s^4$ and $\beta \ge 2^a + r + s + 2$,
+  \item In Theorem~D(a) (GivenSolver.lean, line~29), the oracle-instantiated budget exponent at degree $n = 2^a$ and rank $s$ is $\mathrm{budgetExp}(n, s) = (s^2 (a + 1) + s^4)^2$, and the context bound (ToldDegree.lean, line~38) preserves $2^{2c (s^2 a + s^4)^2}$.
+  \item The machine execution bound \emph{levelAll\_pow\_le} (Zero/Told.lean, line~135) proves, for any $Y \ge s^2 a + s^4$ and $\beta \ge 2^a + r + s + 2$,
   \[
     2^T \bigl(\mathrm{levelAll}(2^a, r, s) + 2\bigr)^e \;\le\; 2^{M Y^2} \beta^M,
     \qquad M := \max(2ce,\, T + 14e).
   \]
-  \item However, the final wrapper lemma \emph{levelAll\_shape\_le} sets $Y := 2 s^4 a$ via the coarse inequality
-  \[
-    s^2 a + s^4 \;\le\; 2 s^4 a \qquad (\text{using } s^2 \le s^4 \text{ and } 1 \le a),
-  \]
-  which squares to $Y^2 = 4 s^8 a^2$ and artificially couples $s^8$ to $a^2 = (\log_2 n)^2$.
+  \item However, \emph{levelAll\_shape\_le} (ToldDegree.lean, line~50) sets $Y := 2 s^4 a$ via $s^2 a + s^4 \le 2 s^4 a$ (using $s^2 \le s^4$ and $1 \le a$), squaring it to $4 s^8 a^2$ and coupling $s^8$ to $a^2 = (\log_2 n)^2$.
 \end{enumerate}
 
-Keeping $Y := s^2 a + s^4$ directly inside \emph{levelAll\_pow\_le}, using $(s^2 a + s^4)^2 \le 2(s^4 a^2 + s^8)$ and $\beta := 2^{5(s^4 a^2 + s^8)}$ (since $a + 4s \le s^4 a^2 + 4 s^8$ for $a, s \ge 1$), yields $2^{7 M (s^4 a^2 + s^8)}$ on the \emph{identical} quantum program source. Moreover, in the headline \MLWE{} statement, the filter quantifier ``for all sufficiently large powers of two $n$'' sits \emph{inside} $\forall k \ge 1$; choosing the threshold $\max(n_0(k), 2^{k^2})$ ensures $k^2 \le \log_2 n$, hence $k^8 \le k^4 (\log_2 n)^2$, eliminating the $+k^8$ term completely.
+Keeping $Y := s^2 a + s^4$ directly in \emph{levelAll\_pow\_le}, applying Cauchy--Schwarz $(s^2 a + s^4)^2 \le 2(s^4 a^2 + s^8)$, and setting $\beta := 2^{5(s^4 a^2 + s^8)}$ yields $2^{7 M (s^4 a^2 + s^8)}$ on the \emph{identical} program source.
 
-\begin{theorem}[Machine-Checked in Lean~4.34.1 over Upstream Definitions]
+\begin{theorem}[End-to-End Upper-Bound Compression; Checked in Lean~4.34.1]
 \label{thm:tier1}
-In the quantum word-RAM model of~\cite{anthropic2026lattices}, proved from \emph{propext}, \emph{Classical.choice}, and \emph{Quot.sound} alone:
+In the upstream quantum word-RAM model~\cite{anthropic2026lattices}, from propext, Classical.choice, and Quot.sound alone:
 \begin{enumerate}
-  \item \textbf{(Exact $k^4$ Headline \MLWE{} Theorem)} There exist a quantum program $P$ and a constant $c \in \mathbb{N}$ such that for every integer $k \ge 1$, all sufficiently large powers of two $n$, every noise bound $\eta \ge 1$, and every modulus $q \in [11 k \eta^2 n, 2^n]$, for all but a $2^{-n/(240 k)}$ fraction of matrices $A \in (\ZZ/q\ZZ)^{k \times k \times n}$, $P$ solves every instance of $\MLWE(A, \eta)$ in quantum time
-  \[
-    2^{c \cdot k^4 (\log_2 n)^2}.
-  \]
-  \item \textbf{(Uniform Separated \MLWE{} and \MSIS{} Bounds)} Uniformly from $n_0(k)$ on for \MLWE{}, and uniformly for all powers of two $n \ge 32$ and shapes $1 \le d < k$ for \MSIS{}, the quantum running time is bounded by
-  \[
-    2^{c \cdot (k^4 (\log_2 n)^2 + k^8)},
-  \]
-  which equals $2^{O(k^4 \log^2 n)}$ whenever $\log_2 n \ge k^2$. For growing rank $k = \Theta(\sqrt{\log n})$, the runtime improves from $2^{\Theta(\log^6 n)}$ to $2^{\Theta(\log^4 n)}$.
+  \item \textbf{(Headline Asymptotic \MLWE{} with $k^4$)} The statement \emph{ModuleLWETheorem} (Cases.lean, line~495) holds verbatim with $k^8$ replaced by $k^4$: there exist a quantum program $P$ and $c \in \mathbb{N}$ such that for every $k \ge 1$, eventually for all powers of two $n$, all $\eta \ge 1$, and all $q \in [11 k \eta^2 n, 2^n]$, on all but a $2^{-n/(240 k)}$ fraction of $A$, $P$ solves every instance of \MLWE{}$(A, \eta)$ within $2^{c \cdot k^4 (\log_2 n)^2}$ steps (\emph{moduleLWE\_rank4}).
+  \item \textbf{(Explicit Closed-Form Threshold \MLWE{})} Eliminating the eventual filter $\forall^{\mathrm{f}} n$, the exported theorem \emph{ModuleLWETheorem\_from\_threshold} holds with the explicit closed-form threshold $n_0(k) = 2^{6k(2\lfloor\log_2(6k)\rfloor + 14)}$: uniformly for every $k \ge 1$ and every power of two $n \ge n_0(k)$, $P$ solves \MLWE{}$(A,\eta)$ within $2^{c \cdot (k^4 (\log_2 n)^2 + k^8)}$ steps (\emph{moduleLWE\_from\_threshold}).
+  \item \textbf{(Uniform \MSIS{} and Growing-Rank Regime)} Uniformly for \emph{all} integers $1 \le d < k$, \emph{all} powers of two $n \ge 32$, and all $q \le 2^n$ with $\mathrm{normBound}(n,d,k,q) < q$, the \MSIS{} solver runs within $2^{c \cdot (k^4 (\log_2 n)^2 + k^8)}$ steps (\emph{moduleSIS\_separated}), and within $2^{2c \cdot k^4 (\log_2 n)^2}$ steps whenever $k^2 \le \log_2 n$ (\emph{moduleSIS\_rank4}). Substituting a growing rank $k(n) = \lfloor\sqrt{\log_2 n}\rfloor$ lowers the proven upper bound from $2^{O(\log^6 n)}$ to $2^{O(\log^4 n)}$ uniformly for all $n \ge 32$ in \MSIS{} (and for all sufficiently large $n$ in \MLWE{}, since $\log_2 n_0(\lfloor\sqrt{\log_2 n}\rfloor) = \Theta(\sqrt{\log n}\log\log n) = o(\log n)$).
 \end{enumerate}
 \end{theorem}
 
-\section{Tier 2: Positive Roots of $\GL_k$ vs.\ the $(2D+1)^{k^2}$ Box Bound}
+\section{Tier 2: Audit of the Schur--Weyl Dimension Envelope}
 \label{sec:tier2}
 
-Why does $\log_2 m_*$ take the form $\Theta(k^2 \log_2 n + k^4)$ in Part~3?
+Why does $\log_2 m_*$ have leading form $k^2 \log_2 n + k^4$?
 In Section~16.2, the column horizon $D = \mathrm{DOf}(N, \delta, \eta)$ ($\delta = k$) satisfies $\log_2 D = \Theta(\log_2(2N/\eta) + \delta^2)$.
-Part~3 then bounds the dimension of every Schur--Weyl module $V_\nu$ with at most $D$ columns by counting integer entries in a $\delta \times \delta$ grid:
-\[
-  \dim V_\nu \;\le\; (2D + 1)^{\delta^2}
-  \quad\Longrightarrow\quad
-  \log_2 m_* \;\le\; \log_2 N + \delta^2 \log_2(2D + 1).
-\]
+Remarkably, in Weyl/Dim.lean (line~691), the upstream formalization \emph{already proves} Weyl's positive-root dimension bound $\dim V_\nu \le (1 + \nu_1)^{\delta(\delta-1)/2}$ on its representation type $\mathrm{Shape}\,\delta$.
+However, when assembling the algorithm's global size envelope (\emph{dimV\_le\_pow} in Data/Flag.lean, line~143; Claims/Closing.lean, line~231; Messages.lean, line~81), the proof relaxes the exponent $\binom{\delta}{2} = \frac{\delta(\delta-1)}{2}$ to $\delta^2$, using $(2D+1)^{\delta^2}$.
 
-However, in Definition~16.5 of the bootstrap, every non-zero shape is \emph{reduced} ($\nu_\delta = 0$, after twisting out determinant powers $\det^{\nu_\delta}$). By Weyl's dimension formula for $\GL_\delta$, the product ranges only over the $|\Phi^+(\GL_\delta)| = \binom{\delta}{2} = \frac{\delta(\delta-1)}{2}$ positive roots:
-
-\begin{proposition}[Reduced Weyl Positive-Root Compression]
+\begin{proposition}[Upstream $\mathrm{dimV}$ Positive-Root Audit; Checked in Lean~4.34.1]
 \label{prop:tier2}
-For every reduced partition $\nu = (\nu_1 \ge \dots \ge \nu_{\delta-1} \ge \nu_\delta = 0)$ of $\GL_\delta$ ($\delta \ge 2$) with $\nu_1 \le D$,
+For Paper~1's Schur--Weyl dimension $\mathrm{dimV}(\nu)$ on any $\nu : \mathrm{Shape}\,\delta$ with $\nu.\mathrm{cols} \le 2D$ (\emph{weyl\_dimV\_root\_bound}):
 \[
-  \dim V_\nu \;=\; \prod_{1 \le i < j \le \delta} \frac{\nu_i - \nu_j + j - i}{j - i}
-  \;\le\; \prod_{r=1}^{\delta - 1} \left(1 + \frac{D}{r}\right)^{\delta - r}
-  \;\le\; (D + 1)^{\delta(\delta - 1)/2}.
+  \mathrm{dimV}(\nu) \;\le\; (2D + 1)^{\delta(\delta - 1)/2}.
 \]
-Replacing $(2D+1)^{\delta^2}$ by $(D+1)^{\binom{\delta}{2}}$ inside $(\log_2 m_*)^2$ strictly reduces the squared Schur--Weyl exponent factor by at least $\bigl(\frac{2\delta}{\delta - 1}\bigr)^2$:
-exact $\mathbf{16\times}$ at $\delta = 2$ (where $\dim \Sym^{\nu_1}(\CC^2) = \nu_1 + 1 \le D + 1$ versus $(2D+1)^4$), exact $\mathbf{9\times}$ at $\delta = 3$, exact $\mathbf{64/9 \approx 7.11\times}$ at $\delta = 4$, and $> 4\times$ for all $\delta \ge 2$.
+In particular, $(\mathrm{dimV}\,\nu)^4 \le (2D+1)^{2^2}$ for all $\nu : \mathrm{Shape}\,2$ (\emph{weyl\_dimV\_rank2\_fourth\_power}) and $(\mathrm{dimV}\,\nu)^3 \le (2D+1)^{3^2}$ for all $\nu : \mathrm{Shape}\,3$ (\emph{weyl\_dimV\_rank3\_cube}). Thus the squared logarithm $(\log_2 \mathrm{dimV}\,\nu)^2$ is smaller than the relaxed proxy $\delta^4 \log_2^2(2D+1)$ by a factor of $\bigl(\frac{2\delta}{\delta - 1}\bigr)^2$ ($16\times$ at $\delta = 2$, $9\times$ at $\delta = 3$, $\frac{64}{9} \approx 7.11\times$ at $\delta = 4$).
 \end{proposition}
 
-\begin{table}[t]
+\emph{Scope note:} Unlike Theorem~\ref{thm:tier1}, Proposition~\ref{prop:tier2} audits the representation dimension $\mathrm{dimV}(\nu)$ itself rather than re-compiling all downstream bit-length lemmas of Part~3 (such as \emph{ShortValues} in Messages.lean); propagating $\binom{\delta}{2}$ through the entire Part~3 cost accounting is a natural target for proof refactoring. Table~\ref{tab:compression} compares the resulting normalized algebraic exponent proxies (prior to universal machine constants $c$).
+
+\begin{table}[ht]
 \centering
-\caption{Comparison of runtime exponent factors across module rank $k$ and $L = \lfloor\log_2 n\rfloor + 1$ ($L = 30$ corresponds to the $n = 2^{29}$ threshold in Section~12.5).}
+\caption{Comparison of normalized algebraic exponent proxies (prior to universal machine constants $c$) across rank $k$ and $L = \lfloor\log_2 n\rfloor + 1$. Ratios compare proxy polynomials, not empirical runtimes.}
 \label{tab:compression}
 \medskip
 {\small
 \renewcommand{\arraystretch}{1.15}
-\setlength{\tabcolsep}{4.8pt}
+\setlength{\tabcolsep}{3.8pt}
 \begin{tabular}{@{}ccrrrrrr@{}}
 \toprule
-$k$ & $L$ & Published $k^8 L^2$ & Separated & Weyl Roots & Info Conj. & Tier~1 & Tier~1+2 \\
+$k$ & $L$ & Baseline $k^8 L^2$ & Tier~1 $(k^2 L + k^4)^2$ & Weyl $\binom{k}{2}^2(L+k^2)^2$ & OQ~\ref{oq:tier3} Proxy & Tier~1 Ratio & Weyl Ratio \\
 \midrule
-$2$ & $30$ & $230{,}400$ & $18{,}496$ & $\mathbf{1{,}156}$ & $1{,}156$ & $12.46\times$ & $\mathbf{199.31\times}$ \\
-$3$ & $30$ & $5{,}904{,}900$ & $123{,}201$ & $\mathbf{13{,}689}$ & $10{,}404$ & $47.93\times$ & $\mathbf{431.36\times}$ \\
-$4$ & $30$ & $58{,}982{,}400$ & $541{,}696$ & $\mathbf{76{,}176}$ & $46{,}656$ & $108.88\times$ & $\mathbf{774.29\times}$ \\
-$6$ & $30$ & $1{,}511{,}654{,}400$ & $5{,}645{,}376$ & $\mathbf{980{,}100}$ & $291{,}600$ & $267.77\times$ & $\mathbf{1{,}542.35\times}$ \\
-$8$ & $64$ & $68{,}719{,}476{,}736$ & $67{,}108{,}864$ & $\mathbf{12{,}845{,}056}$ & $4{,}064{,}256$ & $1{,}024.00\times$ & $\mathbf{5{,}349.88\times}$ \\
+$2$ & $30$ & $230{,}400$ & $18{,}496$ & $1{,}156$ & $1{,}156$ & $12.46\times$ & $199.31\times$ \\
+$3$ & $30$ & $5{,}904{,}900$ & $123{,}201$ & $13{,}689$ & $10{,}404$ & $47.93\times$ & $431.36\times$ \\
+$4$ & $30$ & $58{,}982{,}400$ & $541{,}696$ & $76{,}176$ & $46{,}656$ & $108.88\times$ & $774.29\times$ \\
+$6$ & $30$ & $1{,}511{,}654{,}400$ & $5{,}645{,}376$ & $980{,}100$ & $291{,}600$ & $267.77\times$ & $1{,}542.35\times$ \\
+$8$ & $64$ & $68{,}719{,}476{,}736$ & $67{,}108{,}864$ & $12{,}845{,}056$ & $4{,}064{,}256$ & $1{,}024.00\times$ & $5{,}349.88\times$ \\
 \bottomrule
 \end{tabular}
 }
 \end{table}
 
-\section{Tier 3: The $k=3$ vs.\ $k=4$ Pl\"ucker Boundary and the $+k^8$ Term}
+\section{Tier 3: Origin of \texorpdfstring{$+k^8$ and the $k=3$ vs.\ $k=4$}{+k\^{}8 and the k=3 vs. k=4} Pl\"ucker Dichotomy}
 \label{sec:tier3}
 
-In the uniform bound $2^{c(k^4 \log^2 n + k^8)}$, the additive $+O(k^8)$ term originates in Lemma~16.7 of the Part~3 bootstrap: bounding the Cauchy--Binet sum over partitions $\alpha \in \mathcal{P}_j$ with $|\alpha| = e \le m^{1/4}$ introduces a partition-multiplicity factor $e^{\delta^2 e} m^{-e/8}$ and a representation error $e^{O((\log(2N)+\delta^2)e)}$. Forcing their product below $m^{-e/16}$ requires $\log M \ge \Omega(\delta^2 + \log(2N/\eta))$, which multiplies $\binom{\delta}{2}$ in $\log_2 m_*$ to yield $\Theta(\delta^4)$ and squares to $+\Theta(\delta^8)$.
+In the uniform upper bound $2^{c(k^4 \log^2 n + k^8)}$, the additive $+O(k^8)$ term originates in Lemma~16.7 (Boot/Slack.lean, line~164, \emph{small\_le}): bounding the Cauchy--Binet sum over partitions $\alpha \in \mathcal{P}_j$ ($|\alpha| = e \le m^{1/4}$) multiplies the fiber weight bound $e^{\delta^2 e} m^{-e/8}$ by $e^{O((\log(2N)+\delta^2)e)}$. Forcing their product below $m^{-e/16}$ requires $\log M \ge \Omega(\delta^2 + \log(2N/\eta))$, contributing $+\Theta(\delta^4)$ to $\log_2 m_*$ and $+\Theta(\delta^8)$ to $(\log_2 m_*)^2$.
 
-Geometrically, passing from exterior powers $\Lambda^g(M)$ to general Young diagrams $\nu(\alpha)$ is needed only because generic alternating tensors fail to be pure Grassmannian blades when quadratic Pl\"ucker relations are non-trivial. We prove a sharp algebraic dichotomy between $k = 3$ and $k = 4$:
+Structurally, passing from exterior powers $\Lambda^g(M)$ to general Young diagrams $\nu(\alpha)$ addresses the classical Grassmannian obstruction that alternating tensors need not be pure blades once $k \ge 4$. To make precise how this behaves over cyclotomic rings of integers $\OO$ (which are integral domains, not fields), we formalize both sides over Mathlib's \emph{CommRing} and \emph{IsDomain} typeclasses:
 
-\begin{theorem}[Rank-$3$ Universal $2$-Blade Decomposition vs.\ Rank-$4$ Pl\"ucker Wall]
-\label{thm:plucker}
-\leavevmode
+\begin{proposition}[Scaled Blade Spanning and Pl\"ucker Dichotomy; Checked in Lean~4.34.1]
+\label{prop:plucker}
+Let $R$ be any commutative ring.
 \begin{enumerate}
-  \item \textbf{(Zero Pl\"ucker defect at $k = 3$)} Over any commutative ring $R$, every $2$-form $\omega = (c_{23}, c_{31}, c_{12}) \in \Lambda^2(R^3)$ obeys the explicit blade identity
-  \[
-    u_1 \wedge u_2 \;=\; c_{12} \cdot \omega, \qquad u_1 \wedge \omega \;=\; u_2 \wedge \omega \;=\; 0,
-  \]
-  where $u_1 = (c_{12}, 0, -c_{23})$ and $u_2 = (0, c_{12}, -c_{31})$. Consequently, for any torsion-free $\OO$-module $M$ of rank $3$ and any $\omega \in \Lambda^2_\OO(M) \setminus \{0\}$, $\ker(\cdot \wedge \omega) \subset M$ is automatically a saturated rank-$2$ submodule.
-  \item \textbf{(Klein--Pl\"ucker obstruction at $k = 4$)} Every pure $2$-blade $x \wedge y \in \Lambda^2(\ZZ^4)$ satisfies the quadratic syzygy $\mathcal{P}(x \wedge y) := p_{12}p_{34} - p_{13}p_{24} + p_{14}p_{23} = 0$, whereas $\omega_{\mathrm{symp}} = e_1 \wedge e_2 + e_3 \wedge e_4$ has $\mathcal{P}(\omega_{\mathrm{symp}}) = 1 \ne 0$ and is non-decomposable over $\ZZ^4$.
+  \item \textbf{($c_{12}$-scaled decomposition and domain saturation at $k = 3$)} For any $\omega = (c_{23}, c_{31}, c_{12}) \in \Lambda^2(R^3)$, let $u_1 = (c_{12}, 0, -c_{23})$ and $u_2 = (0, c_{12}, -c_{31})$. Then $u_1 \wedge u_2 = c_{12} \omega$, $u_1 \wedge \omega = u_2 \wedge \omega = 0$, and every $x \in R^3$ with $x \wedge \omega = 0$ satisfies the scaled spanning identity $c_{12} x = x_1 u_1 + x_2 u_2$ (\emph{rank3\_scaled\_blade\_and\_kernel\_span}). Note that over a ring $R$ where $c_{12} \notin R^\times$, $\omega$ itself need not factor as a primitive $R$-blade, whereas over $\Frac(R)$ it factors as $(c_{12}^{-1} u_1) \wedge u_2$; consequently, whenever $R$ is an integral domain, $\ker(\cdot \wedge \omega) \subset R^3$ is $R$-saturated, and for $c_{12} \ne 0$, $u_1, u_2$ are $R$-linearly independent (\emph{rank3\_kernel\_saturated\_and\_indep}).
+  \item \textbf{(Klein--Pl\"ucker obstruction at $k = 4$)} Every pure blade $x \wedge y \in \Lambda^2(R^4)$ satisfies $\mathcal{P}(x \wedge y) := p_{12}p_{34} - p_{13}p_{24} + p_{14}p_{23} = 0$, whereas over any nontrivial commutative ring $R$, $\omega_{\mathrm{symp}} = e_1 \wedge e_2 + e_3 \wedge e_4$ has $\mathcal{P}(\omega_{\mathrm{symp}}) = 1 \ne 0$ and is never of the form $x \wedge y$ (\emph{rank4\_symplectic\_not\_decomposable}).
 \end{enumerate}
-\end{theorem}
+\end{proposition}
 
-\begin{conjecture}[Signal-vs-Blur Bootstrap Bypass]
-\label{conj:tier3}
-Balancing linear slope amplification $\eta m$ directly against Part~1's log-squared blur $(\log N + \binom{k}{2} \log m)^2$ requires only $m_{\mathrm{info}} = \tilde{\Theta}((\log^2 N + k^4)/\eta)$, so $\log m_{\mathrm{info}} = O(\log(N k/\eta))$ is logarithmic rather than quadratic in $k$. Replacing the $e^{k^2 e}$ Cauchy--Binet union bound in Lemma~16.7 by direct Grassmannian/Hodge projection (unobstructed at $k = 3$ by Theorem~\ref{thm:plucker}(1)) lowers the uniform quantum runtime to $2^{O(k^4 \log^2(n k))}$.
-\end{conjecture}
+\begin{openquestion}[Signal-vs-Blur Bootstrap Gap]
+\label{oq:tier3}
+Comparing linear slope amplification $\eta m$ heuristically against Part~1's log-squared blur $(\log N + \binom{k}{2}\log m)^2$ suggests an information-theoretic horizon $m_{\mathrm{info}} = \tilde{\Theta}((\log^2 N + k^4)/\eta)$, where $\log m_{\mathrm{info}} = O(\log(N k/\eta))$ is logarithmic rather than quadratic in $k$. Can the $e^{k^2 e}$ Cauchy--Binet partition union bound in Lemma~16.7 be bypassed (for instance at $k = 3$, where Proposition~\ref{prop:plucker}(1) eliminates quadratic Pl\"ucker relations) without incurring compensating operator-norm losses, thereby lowering the uniform upper bound to $2^{O(k^4 \log^2(n k))}$?
+\end{openquestion}
 
-\section{Formal Verification Summary}
+\section{Summary of Machine-Checked Artifacts}
 
-Table~\ref{tab:lean} lists all machine-checked Lean~4 artifacts accompanying this paper in~\cite{komissarov2026repo}. Neither the upstream overlay nor the standalone algebraic supplement introduces any axiom beyond Lean's standard three (\emph{propext}, \emph{Classical.choice}, \emph{Quot.sound}).
+Table~\ref{tab:lean} summarizes all Lean~4 modules in the companion repository~\cite{komissarov2026repo}. Every theorem in both the upstream overlay and the zero-dependency supplement depends solely on Lean's standard axioms (propext, Classical.choice, Quot.sound).
 
 \begin{table}[ht]
 \centering
-\caption{Summary of machine-checked Lean~4 modules in the companion repository~\cite{komissarov2026repo}.}
+\caption{Machine-checked Lean~4 modules in the companion repository~\cite{komissarov2026repo}.}
 \label{tab:lean}
 \medskip
 {\small
-\renewcommand{\arraystretch}{1.22}
+\renewcommand{\arraystretch}{1.20}
 \setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}p{0.47\textwidth}lp{0.36\textwidth}@{}}
+\begin{tabular}{@{}p{0.46\textwidth}lp{0.37\textwidth}@{}}
 \toprule
 Module Path & Toolchain & Verified Statements \\
 \midrule
-PaperDefs/P01/\allowbreak Rank4Compression.lean & Lean~4.34.1 & Trusted definitions of \MLWE{} and \MSIS{} $\mathrm{rank}^4$ theorems \\
-proof/QL/Minimal/\allowbreak Rank4Compression.lean & Lean~4.34.1 & Proofs of Theorem~\ref{thm:tier1}(1)--(2) over upstream word-RAM \\
-Challenge/, Solution/\allowbreak Rank4Compression.lean & Lean~4.34.1 & Comparator challenge--solution pair (comparator-rank4.json) \\
-standalone/AlgebraicSupplement.lean & Lean~4.34+ & Zero-dependency proofs of HN uniqueness, Prop.~\ref{prop:tier2}, and Thm.~\ref{thm:plucker} \\
+PaperDefs/P01/Rank4Compression.lean & Lean~4.34.1 & Trusted definitions of five \MLWE{}/\MSIS{} $\mathrm{rank}^4$ theorems (including explicit threshold) \\
+proof/QL/Minimal/Rank4Compression.lean & Lean~4.34.1 & End-to-end proofs of Theorem~\ref{thm:tier1}(1)--(3) over upstream word-RAM \\
+proof/QL/Minimal/AlgebraicAudit.lean & Lean~4.34.1 & Proofs of Prop.~\ref{prop:tier2} on upstream $\mathrm{dimV}$ and Prop.~\ref{prop:plucker} over arbitrary CommRing / IsDomain \\
+Challenge/, Solution/Rank4Compression.lean & Lean~4.34.1 & Comparator challenge--solution pair (comparator-rank4.json) \\
+standalone/AlgebraicSupplement.lean & Lean~4.34+ & Zero-import integer companion (discrete slope combinatorics \& proxy ratios, $<1\,\mathrm{s}$ check) \\
 \bottomrule
 \end{tabular}
 }
 \end{table}
 
 \paragraph{Acknowledgments and AI Disclosure.}
-In accordance with COPE and IACR authorship policies (which restrict formal authorship to legal persons), the author discloses that mathematical exploration, Lean~4 formalization, and manuscript drafting were carried out in close collaboration with Gemini 4 Carbon. All formal proofs were independently verified by the Lean~4 kernel, and the human author assumes full responsibility for the content of this work.
+In accordance with COPE and IACR authorship policies (which restrict formal authorship to legal persons), the author discloses that mathematical audit, Lean~4 formalization, and manuscript drafting were carried out in close collaboration with Gemini 4 Carbon. All formal proofs were independently verified by the Lean~4 kernel, and the human author assumes full responsibility for the content of this work.
 
 \begin{thebibliography}{9}
 \bibitem{anthropic2026lattices}
@@ -267,9 +245,14 @@ Anthropic PBC (internal research Claude model).
 \newblock \emph{Galactic quasi-polynomial quantum algorithms for integral and module lattices}, and Lean~4 formalization in anthropics/formal-math/lattices, commit 487d559, November 30, 2026.
 \newblock \url{https://github.com/anthropics/formal-math/tree/main/lattices}.
 
+\bibitem{nist2024fips203}
+National Institute of Standards and Technology.
+\newblock \emph{Module-Lattice-Based Key-Encapsulation Mechanism Standard}, Federal Information Processing Standards Publication (FIPS)~203, August 2024.
+\newblock \url{https://doi.org/10.6028/NIST.FIPS.203}.
+
 \bibitem{komissarov2026repo}
 A.~Komissarov.
-\newblock Companion Lean~4 formalization and proof overlay: galactic-lattices-rank4, December 2026.
+\newblock Companion Lean~4 formalization and complexity audit: galactic-lattices-rank4, December 2026.
 \newblock \url{https://github.com/ad3002/galactic-lattices-rank4}.
 \end{thebibliography}
 

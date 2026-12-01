@@ -4,6 +4,7 @@
   "theorem_names": [
     "QL.Minimal.moduleLWE_rank4",
     "QL.Minimal.moduleLWE_separated",
+    "QL.Minimal.moduleLWE_from_threshold",
     "QL.Minimal.moduleSIS_separated",
     "QL.Minimal.moduleSIS_rank4"
   ]

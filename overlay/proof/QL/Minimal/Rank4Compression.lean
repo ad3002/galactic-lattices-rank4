@@ -390,6 +390,44 @@ theorem moduleLWE_separated : ModuleLWETheorem_separated := by
   rw [Nat.log2_two_pow]
   exact solves rank pos a large _ le_rfl
 
+private theorem secretThreshold_le_closed_form {d : ℕ} (hd : 1 ≤ d) :
+    secretThreshold d ≤ 2 ^ (6 * d * (2 * (6 * d).log2 + 14)) := by
+  have h_eq : 3 * (d + d) * (2 * ((3 * (d + d)).log2 + 7)) = 6 * d * (2 * (6 * d).log2 + 14) := by
+    have h6 : 3 * (d + d) = 6 * d := by omega
+    rw [h6]
+    ring
+  rw [secretThreshold, h_eq, max_le_iff]
+  refine ⟨le_rfl, ?_⟩
+  have hE : 84 * d ≤ 6 * d * (2 * (6 * d).log2 + 14) := by nlinarith
+  rw [MLWE.fromN, max_le_iff]
+  refine ⟨Nat.pow_le_pow_right two_pos (by omega), ?_⟩
+  set P := MLWE.probK (MLWE.etaOf (5 ^ d : ℕ) (d + d))
+  have hP : P ≤ 240 * d := probK_le_r4 hd
+  have hlog : P.log2 ≤ P := by
+    by_cases h0 : P = 0
+    · simp [h0]
+    · exact (Nat.lt_two_pow_self (n := P.log2)).le.trans (Nat.log2_self_le h0)
+  have hd_pow : d ≤ 2 ^ d := (Nat.lt_two_pow_self (n := d)).le
+  have h1 : P ≤ 2 ^ (d + 8) := by
+    calc P ≤ 256 * d := by omega
+      _ ≤ 256 * 2 ^ d := Nat.mul_le_mul_left 256 hd_pow
+      _ = 2 ^ (d + 8) := by ring
+  have h2 : d + d + P.log2 + 6 ≤ 2 ^ (d + 8) := by
+    calc d + d + P.log2 + 6 ≤ 256 * d := by omega
+      _ ≤ 256 * 2 ^ d := Nat.mul_le_mul_left 256 hd_pow
+      _ = 2 ^ (d + 8) := by ring
+  calc P * (d + d + P.log2 + 6)
+      ≤ 2 ^ (d + 8) * 2 ^ (d + 8) := Nat.mul_le_mul h1 h2
+    _ = 2 ^ (2 * d + 16) := by ring
+    _ ≤ 2 ^ (6 * d * (2 * (6 * d).log2 + 14)) := Nat.pow_le_pow_right two_pos (by omega)
+
+theorem moduleLWE_from_threshold : ModuleLWETheorem_from_threshold := by
+  obtain ⟨P, c, -, solves⟩ := exists_secretFinder_rank4
+  refine ⟨P.long.withCoin, c, ?_⟩
+  rintro rank pos _ large ⟨a, rfl⟩
+  rw [Nat.log2_two_pow]
+  exact solves rank pos a ((secretThreshold_le_closed_form pos).trans large) _ le_rfl
+
 /-- MAIN THEOREM: `ModuleLWETheorem` (`Cases.lean:495`) with `rank ^ 8` replaced verbatim by `rank ^ 4`! -/
 theorem moduleLWE_rank4 : ModuleLWETheorem_rank4 := by
   obtain ⟨P, c, -, solves⟩ := exists_secretFinder_rank4
