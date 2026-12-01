@@ -86,6 +86,13 @@ theorem rank3_scaled_blade_and_kernel_span (c23 c31 c12 : R) :
     · dsimp
       linear_combination hx
 
+/-- When `c₁₂ = 0`, `ω = (c₂₃, c₃₁, 0) ∈ Λ²(R³)` factors directly over ANY commutative ring `R`
+as an unscaled pure 2-blade `(-c₃₁, c₂₃, 0) ∧ (0, 0, 1)`. -/
+theorem rank3_c12_zero_unscaled_blade (c23 c31 : R) :
+    wedge3 (-c31, c23, 0) (0, 0, 1) = (c23, c31, 0) := by
+  dsimp [wedge3]
+  exact Prod.ext (by simp) (Prod.ext (by simp) (by simp))
+
 /-- Over ANY integral domain `R` (`e.g. R = 𝒪_{2N} = ℤ[ζ_{2N}]`), the kernel `{x ∈ R³ | x ∧ ω = 0}` is
 `R`-saturated (torsion-free quotient) AND for `c₁₂ ≠ 0`, `u₁` and `u₂` are `R`-linearly independent! -/
 theorem rank3_kernel_saturated_and_indep [IsDomain R] (c23 c31 c12 : R) :

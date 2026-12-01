@@ -2,7 +2,7 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[margin=1.02in]{geometry}
+\usepackage[margin=0.98in]{geometry}
 \usepackage{amsmath,mathtools,amsthm}
 \usepackage{newpxtext}
 \usepackage{newpxmath}
@@ -14,7 +14,7 @@
 \usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=ForestGreen,urlcolor=RoyalBlue]{hyperref}
 \urlstyle{rm}
 
-\linespread{1.04}
+\linespread{1.02}
 \setlength{\parskip}{3pt plus 1pt minus 1pt}
 \setlist[enumerate]{topsep=4pt,itemsep=3pt,parsep=1pt}
 \setlist[itemize]{topsep=4pt,itemsep=3pt,parsep=1pt}
@@ -58,15 +58,15 @@
 \noindent
 Kernel verification guarantees that a formal proof establishes its stated theorem, but it makes neither a $540$-page proof accessible to human readers nor the complexity bounds extracted along the proof automatically tight.
 This paper provides both a self-contained intuitive guide and a machine-checked complexity audit for the $540$-page, $160{,}666$-line Lean~4 monograph \emph{Galactic quasi-polynomial quantum algorithms for integral and module lattices}~\cite{anthropic2026lattices}.
-First, we explain in plain geometric and algorithmic terms how the five stages of the quantum algorithm overcome classical lattice barriers---from two-copy coset phase cancellation and reversible bounded-distance uncomputation to Harder--Narasimhan canonical slope filtration and Schur--Weyl tensor amplification---and why NIST FIPS~203 (\MLKEM{}) and \MLDSA{} deployments remain completely unaffected.
+First, we explain in plain geometric and algorithmic terms how the five stages of the quantum algorithm overcome classical lattice barriers---from multi-copy subgroup state conversion and reversible bounded-distance uncomputation to Harder--Narasimhan filtration, rank-$2$ metric deformation, and Schur--Weyl tensor amplification---and why standardized NIST FIPS~203 (\MLKEM{}) and \MLDSA{} parameter sets lie orders of magnitude outside the applicable asymptotic regime.
 Second, auditing the formal proof graph in the upstream Lean~4.34.1 workspace from the standard axioms (propext, Classical.choice, Quot.sound) without modifying the underlying quantum programs, we show that the headline $2^{c \cdot k^8 \lfloor\log_2 n\rfloor^2}$ running-time upper bounds for \MSIS{} and search \MLWE{} over power-of-two cyclotomic rings of degree $n = 2^a$ and rank $k$ arise from a coarse monomial inequality $k^2 a + k^4 \le 2 k^4 a$ applied prior to squaring.
-Eliminating this relaxation tightens the certified step and qubit upper bounds to
+Eliminating this relaxation tightens the certified running-time (step) upper bounds to
 \[
   2^{c \cdot (k^4 \lfloor\log_2 n\rfloor^2 + k^8)}
 \]
 both uniformly for all $n \ge 32$ in \MSIS{} and uniformly above the explicit closed-form degree threshold $n_0(k) = 2^{6k(2\lfloor\log_2(6k)\rfloor + 14)}$ in \MLWE{}.
 Consequently, the headline asymptotic \MLWE{} theorem holds \emph{verbatim} with $k^8$ replaced by $k^4$, and for growing rank $k(n) = \lfloor\sqrt{\log_2 n}\rfloor$ the proven upper bound drops from $2^{O(\log^6 n)}$ to $2^{O(\log^4 n)}$.
-Finally, we formalize in Mathlib two structural audits of Part~3: a $(\frac{2\delta}{\delta-1})^2$ squared-exponent inflation where Paper~1's own Weyl bound $\dim V_\nu \le (2D+1)^{\delta(\delta-1)/2}$ is relaxed to $(2D+1)^{\delta^2}$, and the polymorphic Pl\"ucker dichotomy between $\Lambda^2(R^3)$ and $\Lambda^2(R^4)$ underlying the $+O(k^8)$ Cauchy--Binet term.
+Finally, we formalize in Mathlib two further structural audits of Part~3: we quantify a $(\frac{2\delta}{\delta-1})^2$ squared-exponent inflation where Paper~1's own Weyl bound $\dim V_\nu \le (2D+1)^{\delta(\delta-1)/2}$ is relaxed to $(2D+1)^{\delta^2}$, locate the additive $+O(k^8)$ term in the Cauchy--Binet partition bound of Lemma~16.7, and independently formalize over arbitrary commutative rings and integral domains the classical Pl\"ucker blade dichotomy between $\Lambda^2(R^3)$ and $\Lambda^2(R^4)$.
 \end{abstract}
 
 \section{Introduction: Reading and Auditing Machine-Generated Proofs}
@@ -81,11 +81,11 @@ At the same time, $540$ pages of dense exposition and $160{,}666$ lines of machi
 Treating the formal proof both as a mathematical architecture to be explained and as a computational artifact to be audited, this paper makes three contributions:
 \begin{itemize}
   \item \textbf{Intuitive five-stage guide (Section~\ref{sec:architecture}):} We give an accessible, self-contained explanation of the entire $540$-page reduction, showing the exact physical or algebraic obstruction solved by each of its five stages (summarized in Table~\ref{tab:pipeline}).
-  \item \textbf{End-to-end $k^8 \to k^4$ upper-bound compression (Section~\ref{sec:tier1}, Theorem~\ref{thm:tier1}):} Compiling directly in the upstream Lean~4.34.1 workspace~\cite{komissarov2026repo}, we prove that the \emph{unchanged} quantum programs for \MSIS{} and \MLWE{} satisfy certified upper bounds of $2^{c(k^4 (\log_2 n)^2 + k^8)}$ (including an explicit closed-form threshold theorem eliminating the eventual filter $\forall^{\mathrm{f}} n$), and that the headline \MLWE{} theorem holds verbatim with $k^8$ replaced by $k^4$.
-  \item \textbf{Representation-dimension and Pl\"ucker audits (Sections~\ref{sec:tier2}--\ref{sec:tier3}):} Using the upstream Schur--Weyl library and Mathlib's commutative-ring hierarchy, we formalize where a further factor of $(\frac{2k}{k-1})^2$ is lost between Weyl's positive-root formula and the Part~3 size envelope, and isolate the Cauchy--Binet partition sum responsible for the residual $+O(k^8)$ term.
+  \item \textbf{End-to-end $k^8 \to k^4$ upper-bound compression (Section~\ref{sec:tier1}, Theorem~\ref{thm:tier1}):} Compiling directly in the upstream Lean~4.34.1 workspace~\cite{komissarov2026repo}, we prove that the \emph{unchanged} quantum programs for \MSIS{} and \MLWE{} satisfy certified running-time (step) upper bounds of $2^{c(k^4 (\log_2 n)^2 + k^8)}$ (including an explicit closed-form threshold theorem eliminating the eventual filter $\forall^{\mathrm{f}} n$), and that the headline \MLWE{} theorem holds verbatim with $k^8$ replaced by $k^4$.
+  \item \textbf{Representation-dimension and exterior-algebraic audits (Sections~\ref{sec:tier2}--\ref{sec:tier3}):} Using the upstream Schur--Weyl library and Mathlib's commutative-ring hierarchy, we formalize where a further factor of $(\frac{2k}{k-1})^2$ is lost between Weyl's positive-root formula and the Part~3 size envelope, trace the additive $+O(k^8)$ term to the Cauchy--Binet partition bound in Lemma~16.7, and independently formalize the $k=3$ vs.\ $k=4$ Pl\"ucker blade dichotomy over arbitrary commutative rings and integral domains.
 \end{itemize}
 
-\paragraph{Why standardized \MLKEM{} and \MLDSA{} deployments are unaffected.}
+\paragraph{Why standardized \MLKEM{} and \MLDSA{} parameters lie outside the theorem hypotheses.}
 The word \emph{galactic} in~\cite{anthropic2026lattices} signifies that the asymptotic regime begins only at astronomically large ring degrees. Specifically, Paper~1's formalization (Cases.lean) contains two distinct degree thresholds:
 \begin{itemize}
   \item \textbf{General bounded \MLWE{}:} The general-rank proof (ModuleLWE.lean, line~107) requires $q \in [11 k \eta^2 n, 2^n]$ and $n \ge \max\bigl(2^{6k(2\lfloor\log_2(6k)\rfloor + 14)},\; \mathrm{fromN}(2k, \eta_k)\bigr)$. Because $\mathrm{fromN}(2k, \eta_k) = O(k^2)$ (EndNumbers.lean, line~104) is strictly dominated for every $k \ge 1$ (as we verify formally in Section~\ref{sec:tier1}), the exact closed-form threshold is
@@ -95,7 +95,7 @@ The word \emph{galactic} in~\cite{anthropic2026lattices} signifies that the asym
   which already at rank $k = 2$ equals $n_0(2) = 2^{12(2\lfloor\log_2 12\rfloor + 14)} = 2^{240}$.
   \item \textbf{Specialized \MLKEM{}-like parameter families:} Section~12.5 (Cases.lean, line~511) gives a tighter analysis tailored to centered-binomial secrets at fixed ranks $k \in \{2,3,4\}$, lowering the degree requirement from $2^{240}$ to $n \ge 2^{29} = 536{,}870{,}912$ for key recovery ($n \ge 2^{30}$ for ciphertext recovery and \MLDSA{}-like families) with $q \ge 13n$.
 \end{itemize}
-In NIST FIPS~203~\cite{nist2024fips203}, \MLKEM{}-512 specifies $k = 2$, $n = 256$, $q = 3329$, and centered-binomial noise parameters $(\eta_1, \eta_2) = (3, 2)$ (while \MLKEM{}-768 and \MLKEM{}-1024 use $k \in \{3,4\}$ and $\eta_1 = \eta_2 = 2$). Compared against $n = 256$, even the specialized threshold $2^{29}$ is larger by a factor of $2^{21}$ (over two million times the standardized ring degree), and the general modulus condition at $\eta = \max(\eta_1,\eta_2) = 3$ demands $q \ge 11 \cdot 2 \cdot 9 \cdot 256 = 50{,}688 > 3329$ ($15.2\times$ above $q$; even at $\eta_2 = 2$, $22{,}528 > 3329$ by $6.8\times$). All results discussed here are therefore purely asymptotic and have zero impact on deployed post-quantum cryptography.
+In NIST FIPS~203~\cite{nist2024fips203}, \MLKEM{}-512 specifies $k = 2$, $n = 256$, $q = 3329$, and centered-binomial noise parameters $(\eta_1, \eta_2) = (3, 2)$ (while \MLKEM{}-768 and \MLKEM{}-1024 use $k \in \{3,4\}$ and $\eta_1 = \eta_2 = 2$). Compared against $n = 256$, even the specialized threshold $2^{29}$ is larger by a factor of $2^{21}$ (over two million times the standardized ring degree), and the general modulus condition at $\eta = \max(\eta_1,\eta_2) = 3$ demands $q \ge 11 \cdot 2 \cdot 9 \cdot 256 = 50{,}688 > 3329$ ($15.2\times$ above $q$; even at $\eta_2 = 2$, $22{,}528 > 3329$ by $6.8\times$). Standardized \MLKEM{} and \MLDSA{} parameter sets therefore lie many orders of magnitude outside the hypotheses of both the published theorems and our tightened upper bounds (noting, as usual, that inapplicability of a specific asymptotic algorithm does not constitute a security proof for those standards).
 
 \section{An Intuitive Guide to the 540-Page Quantum Proof}
 \label{sec:architecture}
@@ -115,14 +115,14 @@ Paper~1 overcomes this in three parts comprising five conceptual stages (Table~\
 {\small
 \renewcommand{\arraystretch}{1.20}
 \setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}l@{}}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}l@{}}
 \toprule
 Stage & Core Obstruction & Algorithmic Mechanism & Paper~1 Loc. \\
 \midrule
-1.\ Norm Halving & $(u+v)/2 \notin \Lambda$ across $2^m$ parity cosets $\Lambda/2\Lambda$ & Coherent Euclidean + $2$-adic ($\bmod\,2,4$) phase tracking & Part~1, \S2--5 \\
-2.\ Collimation & Single coset $|H+x_0\rangle$ has random shift/phase & Two-copy reversible subtraction $|H+x_0\rangle^{\otimes 2} \mapsto |H+x_0\rangle|H\rangle$ & Part~1, \S6--7 \\
-3.\ Bootstrap & Entangled ancilla garbage destroys interference & Recursive BDD $\leftrightarrow$ Gaussian seesaw ($m^{O(\log m)} = 2^{O(\log^2 m)}$) & Part~1, \S8--9 \\
-4.\ HN Descent & Exponentially many shadow submodules at $k \ge 3$ & Concave Harder--Narasimhan polygon locks unique steepest $L_{\max}$ & Part~2, \S10--13 \\
+1.\ Norm Halving & $(u+v)/2 \notin \Lambda$ across $2^m$ parity cosets $\Lambda/2\Lambda$ & Coherent Euclidean + $2$-adic ($\bmod\,2,4$) phase tracking & Part~1, \S2, \S5 \\
+2.\ Subgroup Sieve & Random coset $|H g_0\rangle$ hides $H$ in non-abelian $\Gamma$ & Multi-copy subgroup state conversion across normal layers $\Gamma_i$ & Part~1, \S3--4 \\
+3.\ Bootstrap & Entangled ancilla garbage destroys interference & Recursive BDD $\leftrightarrow$ Gaussian seesaw ($m^{O(\log m)} = 2^{O(\log^2 m)}$) & Part~1, \S6--9 \\
+4.\ HN \& Descent & Shadow submodules; semistable rank $k \ge 3$ & Canonical HN polygon + rank-$2$ metric deformation + tower descent & Parts~2--3, \S10--23 \\
 5.\ Tensor Scope & Sampler blur $2^{\Theta(\log^2 N)}$ hides small slope gap $\eta$ & Schur--Weyl $V_\nu$: signal $\propto \eta D$ beats blur $\propto (\log N + k^2\log D)^2$ & Part~3, \S14--22 \\
 \bottomrule
 \end{tabular}
@@ -134,19 +134,17 @@ Suppose we can prepare quantum superpositions shaped like a discrete Gaussian of
 Why is halving hard classically? Given two lattice vectors $u, v \in \Lambda$ of length $\approx s$, their midpoint $(u+v)/2$ has length $\le s$, \emph{provided} $u + v \in 2\Lambda$, i.e., $u \equiv v \pmod{2\Lambda}$. Classically, there are $2^m$ parity cosets in $\Lambda / 2\Lambda$, so waiting for a birthday collision takes $2^{m/2}$ samples.
 Quantumly, instead of sampling points one by one, Part~1 maintains coherent superpositions over cosets while tracking both real inner products (via the Gram matrix $G \in \Sym_m^+(\RR)$) and $2$-adic residue classes in $\ZZ^m / 2\ZZ^m$ and $\ZZ^m / 4\ZZ^m$ (where $\bmod\,4$ residues encode $\pm 1$ quantum sign phases). Constructive Fourier interference then aligns parities across all $2^m$ cosets simultaneously without exponential collision search.
 
-\subsection*{Stage 2: Two-Copy Coset Collimation Against Heisenberg Uncertainty (Part 1, Sections 6--7)}
-When slicing a lattice into sublattice cosets, a subroutine naturally produces a shifted superposition $|H + x_0\rangle$ with an \emph{unknown}, uncontrolled offset $x_0$.
-A single copy of $|H + x_0\rangle$ is information-theoretically useless under direct measurement: measuring in the standard basis yields one random vector $h + x_0$ with unknown $x_0$, while applying the Quantum Fourier Transform turns the shift $x_0$ into an unknown linear phase $\sum_y e^{2\pi i \langle y, x_0\rangle}|y\rangle$, which washes out whenever $x_0$ varies across branches.
-Part~1 resolves this by preparing \emph{two} coherent copies of the same coset state and applying reversible subtraction into the second register:
-\[
-  |H + x_0\rangle \otimes |H + x_0\rangle \;\longmapsto\; |H + x_0\rangle \otimes |H\rangle.
-\]
-On the difference register, $x_0 - x_0 = 0$ cancels identically, leaving a centered superposition $|H\rangle$ whose Fourier transform has clean, aligned phases! Iterating such multi-copy pairings collimates noisy coset states into clean dual states while doubling character phases modulo~$2^r$.
+\subsection*{Stage 2: Multi-Copy Subgroup State Conversion Over Non-Abelian Sign Extensions (Part 1, Sections 3--4)}
+In Section~3.1 (ClassState.lean), preparing a ``class state'' on $J^\sharp / 2^\kappa J$ produces a coherent coset superposition $|H g_0\rangle$ for an unknown isometry subgroup $H \le \Gamma$ and an unknown, uniformly random coset representative $g_0 \in H \backslash \Gamma$.
+Measuring a single copy directly in the \emph{standard} basis outputs a uniformly random element of $\Gamma$, yielding zero statistical information about which subgroup $H$ is hidden.
+Over an \emph{abelian} ambient group, a single Quantum Fourier Transform measurement already samples the annihilator $H^\perp$ because the shift $g_0$ enters only as a unit-modulus phase (Simon's algorithm).
+Here, however, the sign-extended group $\Gamma$ (Section~2.2, Gamma.lean) is \emph{non-abelian}, built out of normal dyadic layers $\Gamma_i$.
+Part~1 therefore performs \emph{multi-copy subgroup state conversion} along the normal series (Sections~4.1--4.2, Layer.lean and Generators.lean, analogous to Kuperberg's collimation sieve): coherently combining pairs of coset states cancels unknown coset shifts modulo successive normal layers (conceptually generalizing reversible coset subtraction $|H + x_0\rangle^{\otimes 2} \mapsto |H + x_0\rangle \otimes |H\rangle$), converting states hiding $H\Gamma_i$ step-by-step into states hiding $H\Gamma_{i+1}$ until generators of $H$---and hence orthogonal unimodular summands (Corollary~5.3, Read.lean)---are recovered.
 
-\subsection*{Stage 3: Reversible Uncomputation and why $2^{O(\log^2 m)}$ Appears (Part 1, Sections 8--9)}
-There is a catch in Stage~2: in the real algorithm, the two registers are not identical copies of a flat coset, and algebraic manipulations leave auxiliary scratchpad data (quotient witnesses or syndromes) in ancilla qubits.
-In quantum mechanics, if any ancilla remains correlated with the lattice point---just like a detector recording which slit a photon traversed---tracing out or measuring the ancilla destroys the interference pattern.
-To erase the ancilla \emph{reversibly} (uncomputation), the algorithm must be able to recover the exact lattice vector $v \in \Lambda$ from a nearby perturbed vector $v + e$, which is precisely Bounded-Distance Decoding (BDD).
+\subsection*{Stage 3: Reversible Uncomputation and why $2^{O(\log^2 m)}$ Appears (Part 1, Sections 6--9)}
+There is a catch in Stages~1--2: algebraic transitions between lattice scales leave auxiliary scratchpad data (quotient witnesses or syndromes) in ancilla qubits.
+In quantum mechanics, if any ancilla remains correlated with the lattice state---just like a detector recording which slit a photon traversed---tracing out or measuring the ancilla destroys coherent interference across branches.
+To erase the ancilla \emph{reversibly} (uncomputation), the algorithm must be able to recover the exact lattice vector $v \in \Lambda$ from a nearby perturbed vector $v + e$, which is Bounded-Distance Decoding (BDD).
 
 This creates a chicken-and-egg loop: clean Gaussian states enable Fourier dual vectors that solve BDD, while BDD is needed to uncompute garbage when building narrower Gaussian states!
 Part~1 turns this loop into a recursive seesaw across dyadic scales: to advance one scale in dimension $m$, the algorithm makes $\mathrm{poly}(m)$ recursive calls across $O(\log m)$ levels of the dyadic hierarchy.
@@ -156,21 +154,22 @@ Because $\mathrm{poly}(m)$ branching repeated to recursion depth $O(\log m)$ mul
 \]
 Part~1 achieves discrete Gaussian sampling on any integral lattice of dimension $m$ and bit-size $B$ in $2^{c_1 (\log_2 m)^2} B^{c_1}$ quantum steps, with approximation factor $2^{\Theta(\log^2 m)}$ (Theorem~1.1, Corollary~9.9).
 
-\subsection*{Stage 4: Descending the Cyclotomic Tower Without Shadow Submodules (Part 2, Sections 10--13)}
+\subsection*{Stage 4: Harder--Narasimhan Filtration, Rank-2 Metric Deformation, and Tower Descent (Parts 2--3, Sections 10--13 and 17--23)}
 Why does Part~1 not immediately solve \MLWE{} at cryptographic moduli $q = \mathrm{poly}(n)$?
 If we forget the ring structure of $\OO_{2n}$ and treat a rank-$k$ module $M$ merely as a $\ZZ$-lattice of dimension $m = kn$, Part~1 returns vectors longer than the shortest vector by an approximation factor of $2^{\Theta(\log^2(kn))}$---vastly larger than a polynomial modulus $q$, so the output is trivial ($q \cdot e_1$ already has length $q \ll 2^{\log^2 n}$).
 
-To get \emph{exact} short vectors at polynomial $q$, Part~2 exploits the tower of subrings $\OO_{2N} \supset \OO_N \supset \dots \supset \ZZ$, repeatedly folding a module over $\OO_{2N}$ into a module over the half-degree subring $\OO_N$.
-When $M$ is balanced (semistable) and has small rank ($k \le 2$), norm descent $2N \to N$ preserves short vectors cleanly.
-At rank $k \ge 3$, however, a module $M$ can be \emph{lopsided}: it may contain a hidden lower-rank submodule $L \subset M$ that is much denser than the ambient module. Worse still, unimodular coordinate changes generate exponentially many ``shadow'' submodules of slightly lower density. If a quantum algorithm branches over non-canonical choices of $L$, different computational paths produce orthogonal witnesses and fail to interfere coherently.
-
-Part~2 eliminates all arbitrary choices by borrowing the \textbf{Harder--Narasimhan filtration} from algebraic geometry. Assign to every saturated submodule $L \subseteq M$ its rank $r(L) \in \{1,\dots,k\}$, its degree $\deg(L) := -\log\det(L)$, and its \emph{slope} (log-density per unit rank) $\mu(L) := \deg(L)/r(L)$. Plotting $(r(L), \deg(L))$ for all submodules and stretching a string over the top forms a concave polygon $p_M : \{0,\dots,k\} \to \RR$.
-Because rank satisfies $r(L_1 + L_2) + r(L_1 \cap L_2) = r(L_1) + r(L_2)$ and Hadamard's determinant inequality gives supermodularity
-\[
-  \deg(L_1 + L_2) + \deg(L_1 \cap L_2) \;\ge\; \deg(L_1) + \deg(L_2),
-\]
-any two submodules $L_1, L_2$ achieving the global maximum slope $\mu_*$ have a sum $L_1 + L_2$ that \emph{also} achieves $\mu_*$!
-Therefore, there exists a \textbf{mathematically unique} maximal-rank destabilizing submodule $L_{\max} \subset M$ at the first strict corner $2 p_M(g) > p_M(g-1) + p_M(g+1)$ of the polygon. Because $L_{\max}$ is canonical (intrinsic to $M$, independent of basis), a quantum subroutine can isolate it coherently, split $M$ along its canonical filtration into semistable pieces of rank $\le 2$, and descend the cyclotomic tower to $\ZZ$.
+To obtain short vectors at polynomial $q$, Paper~1 combines three distinct mechanisms across Parts~2 and~3:
+\begin{enumerate}
+  \item \textbf{Unstable modules via Harder--Narasimhan filtration:} At rank $k \ge 3$, a module $M$ can contain a hidden lower-rank submodule $L \subset M$ much denser than $M$, surrounded by exponentially many ``shadow'' submodules of slightly lower density produced by unimodular basis changes; branching over non-canonical choices would destroy quantum coherence.
+  Assigning to each saturated submodule $L \subseteq M$ its rank $r(L) \in \{1,\dots,k\}$, degree $\deg(L) := -\log\det(L)$, and slope $\mu(L) := \deg(L)/r(L)$, the upper concave envelope of $(r(L),\deg(L))$ defines the Harder--Narasimhan polygon $p_M : \{0,\dots,k\} \to \RR$ (Filtration/Canonical.lean).
+  By rank modularity $r(L_1 + L_2) + r(L_1 \cap L_2) = r(L_1) + r(L_2)$ and Hadamard degree supermodularity
+  \[
+    \deg(L_1 + L_2) + \deg(L_1 \cap L_2) \;\ge\; \deg(L_1) + \deg(L_2),
+  \]
+  if $L_1, L_2$ both achieve the global maximum slope $\mu_*$, then $L_1 + L_2$ also achieves $\mu_*$. This locks a \textbf{mathematically unique} maximal-rank destabilizing submodule $L_{\max} \subset M$ at the first strict corner $2 p_M(g) > p_M(g-1) + p_M(g+1)$, splitting any unstable module canonically into \emph{semistable} subquotients.
+  \item \textbf{Semistable modules of rank $k \ge 3$ via rank-$2$ metric deformation:} Crucially, Harder--Narasimhan filtration alone only guarantees that the graded pieces are semistable; a semistable module can itself have arbitrary rank $k \ge 3$. To reduce a semistable module of rank $k \ge 3$, Sections~17 and~22 (RankTwoOracle/Basic.lean, Def.~17.7; Descent/Pair.lean, Def.~22.7) deform its Hermitian metric by pulling back skewed forms $\mathfrak{g}_{r,t}$ along projections to $\OO_{2N}^2$ and calling a rank-$2$ oracle. By Lemma~22.9 (Descent/Count.lean), this deformation induces a destabilizing rank-$1$ line with noticeable probability, allowing Theorem~22.4 and Proposition~17.9 (Descent/Rule.lean) to inductively peel the rank down to $k \le 2$.
+  \item \textbf{Rank-$2$ cyclotomic tower descent:} Once reduced to rank $2$, restriction of scalars down the subfield tower $\OO_{2N} \supset \OO_N \supset \dots \supset \ZZ$ (RankTwo/Up.lean, Construction~23.4 and Prop.~23.5) halves the ring degree step-by-step down to rank-$2$ Gauss reduction over $\ZZ$ (Rank2/Basic.lean, Section~18).
+\end{enumerate}
 
 \subsection*{Stage 5: The Schur--Weyl Tensor Telescope Against Quantum Blur (Part 3, Sections 14--22)}
 One obstacle remains: how do we physically \emph{find} the unique steepest submodule $L_{\max} \subset M$ when its slope advantage $\eta > 0$ over the rest of $M$ is tiny (say $\eta = 0.1$), while Part~1's integral sampler blurs vector lengths by a massive factor $2^{\Theta(\log^2 N)}$?
@@ -195,7 +194,7 @@ From Stage~5 above, substituting $\log_2 D = \Theta(\log_2 n + k^2)$ into $\log_
 Why, then, do the headline theorems in~\cite{anthropic2026lattices} state $2^{c \cdot k^8 \log_2^2 n}$?
 Tracing the Lean~4 proof graph reveals that when an automated proof wrapper converted the two-term sum $s^2 a + s^4$ ($s = k$, $a = \log_2 n \ge 1$) into a single monomial for a generic execution lemma, it applied the convenient one-line bound $s^2 a + s^4 \le s^4 a + s^4 a = 2 s^4 a$ (valid since $s^2 \le s^4$ and $1 \le a$). When the next line squared that bound, $(2 s^4 a)^2 = 4 s^8 a^2$ artificially multiplied $a^2$ by $s^8$ instead of $s^4$.
 
-We emphasize an essential methodological distinction: our Tier~1 theorem does \emph{not} alter the quantum programs constructed in~\cite{anthropic2026lattices}, nor does it claim lower bounds on their intrinsic runtime. Rather, it proves strictly tighter certified step and qubit \emph{upper bounds} for the exact same programs:
+We emphasize an essential methodological distinction: our Tier~1 theorem does \emph{not} alter the quantum programs constructed in~\cite{anthropic2026lattices}, nor does it claim lower bounds on their intrinsic runtime. Rather, it proves strictly tighter certified running-time (step) \emph{upper bounds} for the exact same programs (note that in CryptoDefs/Problem.lean and Cases.lean, line~98, \emph{SolvesEveryInstance} bounds the machine step budget \emph{time}, while word-memory capacity \emph{P.words} is bounded internally in \emph{exists\_conducts\_shape\_rank4}):
 
 \begin{enumerate}
   \item In Theorem~D(a) (GivenSolver.lean, line~29), the oracle-instantiated budget exponent at degree $n = 2^a$ and rank $s$ is $\mathrm{budgetExp}(n, s) = (s^2 (a + 1) + s^4)^2$, and the context bound (ToldDegree.lean, line~38) preserves $2^{2c (s^2 a + s^4)^2}$.
@@ -266,20 +265,19 @@ $8$ & $64$ & $68{,}719{,}476{,}736$ & $67{,}108{,}864$ & $12{,}845{,}056$ & $4{,
 \section{Tier 3: Origin of \texorpdfstring{$+k^8$ and the $k=3$ vs.\ $k=4$}{+k\^{}8 and the k=3 vs. k=4} Pl\"ucker Dichotomy}
 \label{sec:tier3}
 
-\paragraph{Intuition: why rank $4$ needs general Young diagrams instead of pure wedge products.}
-Why does Stage~5 need multi-column Schur--Weyl diagrams $V_\nu$ at all, rather than simple exterior powers $\Lambda^g(M)$? And where does the additive $+O(k^8)$ term in $2^{c(k^4 \log^2 n + k^8)}$ originate?
-Geometrically, a $g$-dimensional subspace $L \subset K^k$ corresponds to a \emph{decomposable} wedge product (pure blade) $v_1 \wedge \dots \wedge v_g \in \Lambda^g(K^k)$.
-When $k = 3$ and $g = 2$, every nonzero $2$-vector $\omega \in \Lambda^2(K^3)$ represents a single $2$-plane (its kernel under exterior multiplication is $2$-dimensional).
-Starting at $k = 4$ and $g = 2$, however, a lattice sampler on $\Lambda^2(M)$ outputs arbitrary integer combinations of blades---such as $\omega_{\mathrm{symp}} = e_1 \wedge e_2 + e_3 \wedge e_4$---which is a sum of two orthogonal planes and is \emph{not} a single plane $x \wedge y$! The locus of true planes inside $\Lambda^2(K^4)$ is cut out by the quadratic Klein--Pl\"ucker equation $p_{12}p_{34} - p_{13}p_{24} + p_{14}p_{23} = 0$, which linear lattice sampling does not preserve.
+\paragraph{Two distinct structural facts in Part 3.}
+We separate two distinct mathematical questions in Section~16 and Section~25 of Paper~1: (a)~where the additive $+O(k^8)$ term in the proven bound $2^{c(k^4 \log^2 n + k^8)}$ comes from inside the formalization, and (b)~how exterior-power geometry changes between module rank $k = 3$ and $k = 4$.
 
-Part~3 circumvents this nonlinear Grassmannian constraint by averaging over partitions $\alpha \in \mathcal{P}_j$ ($|\alpha| = e \le m^{1/4}$). In Lemma~16.7 (Boot/Slack.lean, line~164, \emph{small\_le}), bounding the Cauchy--Binet sum over $\alpha$ multiplies the fiber weight bound $e^{\delta^2 e} m^{-e/8}$ by $e^{O((\log(2N)+\delta^2)e)}$. Forcing their product below $m^{-e/16}$ requires $\log M \ge \Omega(\delta^2 + \log(2N/\eta))$, contributing $+\Theta(\delta^4)$ to $\log_2 m_*$ and $+\Theta(\delta^8)$ to $(\log_2 m_*)^2$.
-Because cyclotomic rings of integers $\OO$ are integral domains rather than fields, we formalize both sides of the $k=3$ vs.\ $k=4$ boundary over Mathlib's \emph{CommRing} and \emph{IsDomain} typeclasses, carefully distinguishing $c_{12}$-scaled ring decompositions from fraction-field blades:
+First, inside the existing formal proof, the $+O(k^8)$ term originates in Lemma~16.7 (Boot/Slack.lean, line~164, \emph{small\_le}): bounding the Cauchy--Binet sum over multi-column partitions $\alpha \in \mathcal{P}_j$ ($|\alpha| = e \le m^{1/4}$) multiplies the fiber weight bound $e^{\delta^2 e} m^{-e/8}$ by $e^{O((\log(2N)+\delta^2)e)}$. Forcing their product below $m^{-e/16}$ requires $\log M \ge \Omega(\delta^2 + \log(2N/\eta))$, contributing $+\Theta(\delta^4)$ to $\log_2 m_*$ and $+\Theta(\delta^8)$ to $(\log_2 m_*)^2$.
+
+Second, as geometric background (see also MaxSlope/Exterior.lean, Remark~25.18), a $g$-dimensional subspace $L \subset K^k$ corresponds to a pure blade $v_1 \wedge \dots \wedge v_g \in \Lambda^g(K^k)$. At $k = 3, g = 2$, every nonzero $2$-vector in $\Lambda^2(K^3)$ defines a single $2$-plane, whereas starting at $k = 4, g = 2$, linear combinations such as $\omega_{\mathrm{symp}} = e_1 \wedge e_2 + e_3 \wedge e_4$ violate the quadratic Klein--Pl\"ucker relation $p_{12}p_{34} - p_{13}p_{24} + p_{14}p_{23} = 0$ and are not pure blades.
+We do \emph{not} claim a proven causal implication from the $k = 4$ Pl\"ucker quadric to the $+O(k^8)$ term (indeed, Lemma~16.7 incurs $+O(\delta^8)$ uniformly across $\delta$); rather, we formalize the exact ring-theoretic $k=3$ vs.\ $k=4$ dichotomy over Mathlib's \emph{CommRing} and \emph{IsDomain} typeclasses (handling both $c_{12} = 0$ and $c_{12} \ne 0$ explicitly) to make Open Question~\ref{oq:tier3} precise:
 
 \begin{proposition}[Scaled Blade Spanning and Pl\"ucker Dichotomy; Checked in Lean~4.34.1]
 \label{prop:plucker}
 Let $R$ be any commutative ring.
 \begin{enumerate}
-  \item \textbf{($c_{12}$-scaled decomposition and domain saturation at $k = 3$)} For any $\omega = (c_{23}, c_{31}, c_{12}) \in \Lambda^2(R^3)$, let $u_1 = (c_{12}, 0, -c_{23})$ and $u_2 = (0, c_{12}, -c_{31})$. Then $u_1 \wedge u_2 = c_{12} \omega$, $u_1 \wedge \omega = u_2 \wedge \omega = 0$, and every $x \in R^3$ with $x \wedge \omega = 0$ satisfies the scaled spanning identity $c_{12} x = x_1 u_1 + x_2 u_2$ (\emph{rank3\_scaled\_blade\_and\_kernel\_span}). Over a ring $R$ where $c_{12} \notin R^\times$, $\omega$ itself need not factor as a primitive $R$-blade, whereas over $\Frac(R)$ it factors as $(c_{12}^{-1} u_1) \wedge u_2$; consequently, whenever $R$ is an integral domain, $\ker(\cdot \wedge \omega) \subset R^3$ is $R$-saturated, and for $c_{12} \ne 0$, $u_1, u_2$ are $R$-linearly independent (\emph{rank3\_kernel\_saturated\_and\_indep}).
+  \item \textbf{($c_{12}$-scaled decomposition, $c_{12}=0$ unscaled case, and domain saturation at $k = 3$)} For any $\omega = (c_{23}, c_{31}, c_{12}) \in \Lambda^2(R^3)$, let $u_1 = (c_{12}, 0, -c_{23})$ and $u_2 = (0, c_{12}, -c_{31})$. Then $u_1 \wedge u_2 = c_{12} \omega$, $u_1 \wedge \omega = u_2 \wedge \omega = 0$, and every $x \in R^3$ with $x \wedge \omega = 0$ satisfies $c_{12} x = x_1 u_1 + x_2 u_2$ (\emph{rank3\_scaled\_blade\_and\_kernel\_span}). If $c_{12} = 0$, $\omega = (c_{23}, c_{31}, 0) = (-c_{31}, c_{23}, 0) \wedge (0, 0, 1)$ is already an unscaled pure blade over $R$ (\emph{rank3\_c12\_zero\_unscaled\_blade}). Whenever $R$ is an integral domain, $\ker(\cdot \wedge \omega) \subset R^3$ is $R$-saturated in all cases; moreover, if $c_{12} \ne 0$, then $u_1, u_2$ are $R$-linearly independent (\emph{rank3\_kernel\_saturated\_and\_indep}) and $\omega$ factors over $\Frac(R)$ as $(c_{12}^{-1} u_1) \wedge u_2$ (though $\omega$ itself need not be a primitive $R$-blade when $c_{12} \notin R^\times$).
   \item \textbf{(Klein--Pl\"ucker obstruction at $k = 4$)} Every pure blade $x \wedge y \in \Lambda^2(R^4)$ satisfies $\mathcal{P}(x \wedge y) := p_{12}p_{34} - p_{13}p_{24} + p_{14}p_{23} = 0$, whereas over any nontrivial commutative ring $R$, $\omega_{\mathrm{symp}} = e_1 \wedge e_2 + e_3 \wedge e_4$ has $\mathcal{P}(\omega_{\mathrm{symp}}) = 1 \ne 0$ and is never of the form $x \wedge y$ (\emph{rank4\_symplectic\_not\_decomposable}).
 \end{enumerate}
 \end{proposition}
