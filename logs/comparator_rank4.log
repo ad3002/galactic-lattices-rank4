@@ -1,0 +1,113 @@
+# Comparator Execution Log (Palomar / anthropics/formal-math Acceptance Suite)
+# Project: lattices (commit 487d559 + galactic-lattices-rank4 overlay)
+# Toolchain: leanprover/lean4:v4.34.1
+# Comparator commit: d03acab154d269c06e60e4de7e4cc85deebff94b (leanprover/comparator)
+# Independent kernel: nanoda_lib 0.4.32 @ 0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929
+# Config: comparator-rank4.json
+# Date (UTC): 2026-12-01T10:23:17Z
+--------------------------------------------------------------------------------
+Building Challenge.Rank4Compression
+⚠ [2284/2284] Replayed Challenge.Rank4Compression
+warning: Challenge/Rank4Compression.lean:7:8: declaration uses `sorry`
+warning: Challenge/Rank4Compression.lean:9:8: declaration uses `sorry`
+warning: Challenge/Rank4Compression.lean:11:8: declaration uses `sorry`
+warning: Challenge/Rank4Compression.lean:13:8: declaration uses `sorry`
+warning: Challenge/Rank4Compression.lean:15:8: declaration uses `sorry`
+Build completed successfully (2284 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, QL.Minimal.moduleLWE_rank4, QL.Minimal.moduleLWE_separated, QL.Minimal.moduleLWE_from_threshold, QL.Minimal.moduleSIS_separated, QL.Minimal.moduleSIS_rank4, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge.Rank4Compression
+Building Solution.Rank4Compression
+⚠ [4762/4814] Replayed QL.Data.Height.Matrix
+warning: proof/QL/Data/Height/Matrix.lean:243:0: automatically included section variable(s) unused in theorem `QL.Ht.minors`:
+  [DecidableEq μ]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq μ] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [4820/4968] Replayed QL.Quantum.Ops.Gate
+warning: proof/QL/Quantum/Ops/Gate.lean:57:0: Definition `QL.HEnv.trivial` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+warning: proof/QL/Quantum/Ops/Gate.lean:117:11: Definition `QL.Extra.env` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+⚠ [5363/5447] Replayed QLStatement.Base.Model.Crypto
+warning: proof/QLStatement/Base/Model/Crypto.lean:11:0: 'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by
+
+import Mathlib.Basic.Real.Basic
+⚠ [5530/5592] Replayed QL.P01.Maps.Time
+warning: proof/QL/P01/Maps/Time.lean:301:8: automatically included section variable(s) unused in theorem `_private.QL.P01.Maps.Time.0.QL.Maps.Family.low_inverse`:
+  [∀ (i : Γ.ι), Enc.Injective (𝒜 i)]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [∀ (i : Γ.ι), Enc.Injective (𝒜 i)] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: proof/QL/P01/Maps/Time.lean:536:17: Variable name `i` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _i
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [5532/5592] Replayed QL.P01.Exact.VerifierPoly
+warning: proof/QL/P01/Exact/VerifierPoly.lean:230:0: automatically included section variable(s) unused in theorem `QL.Feas.verifier`:
+  two
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit two in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [5704/5733] Replayed QL.Run.Long.Rules.Shared
+warning: proof/QL/Run/Long/Rules/Shared.lean:26:29: Variable name `V` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _V
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: proof/QL/Run/Long/Rules/Shared.lean:26:57: Variable name `T` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _T
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [5820/5871] Replayed QL.Quantum.GateSets.Templates.Letters
+warning: proof/QL/Quantum/GateSets/Templates/Letters.lean:285:0: Definition `QL.Letters.env` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+⚠ [6047/6140] Replayed QL.P01.Decode.Paced
+warning: proof/QL/P01/Decode/Paced.lean:222:8: automatically included section variable(s) unused in theorem `_private.QL.P01.Decode.Paced.0.QL.Paced.decodeLast`:
+  hJ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hJ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [6273/6292] Replayed QL.P01.Sieve.Group.PolyGamma
+warning: proof/QL/P01/Sieve/Group/PolyGamma.lean:204:17: Variable name `hk` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hk
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [6276/6292] Replayed QL.P01.Pair.Height
+warning: proof/QL/P01/Pair/Height.lean:307:0: automatically included section variable(s) unused in theorem `QL.Pair.small_near_std`:
+  [∀ (i : Γ.ι), Enc.Injective (ι i)]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [∀ (i : Γ.ι), Enc.Injective (ι i)] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [6339/6403] Replayed QL.P01.Counts.Elementary.Sketch
+warning: proof/QL/P01/Counts/Elementary/Sketch.lean:162:72: Variable name `low` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _low
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [6439/6537] Replayed QL.P01.Counts.Theorems.Spaced
+warning: proof/QL/P01/Counts/Theorems/Spaced.lean:127:0: automatically included section variable(s) unused in theorem `QL.Descent.Calculus.descent_spaced`:
+  [Enumeration υ]
+  [Enc υ]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Enumeration υ] [Enc υ] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Build completed successfully (6565 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, QL.Minimal.moduleLWE_rank4, QL.Minimal.moduleLWE_separated, QL.Minimal.moduleLWE_from_threshold, QL.Minimal.moduleSIS_separated, QL.Minimal.moduleSIS_rank4, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution.Rank4Compression
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running Lean default kernel on solution.
+Lean default kernel accepts the solution
+Your solution is okay!

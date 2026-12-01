@@ -290,7 +290,7 @@ Comparing linear slope amplification $\eta m$ heuristically against Part~1's log
 
 \section{Summary of Machine-Checked Artifacts}
 
-Table~\ref{tab:lean} summarizes all Lean~4 modules and verification logs in the companion repository~\cite{komissarov2026repo}. Specifically, the Comparator configuration (\nolinkurl{comparator-rank4.json}) checks the five end-to-end cryptographic theorems of Tier~1 against trusted definitions in \nolinkurl{PaperDefs/P01/Rank4Compression.lean} (since Challenge modules import PaperDefs alone), while \nolinkurl{Solution/Rank4Compression.lean} and \nolinkurl{scripts/PrintRank4Axioms.lean} (\nolinkurl{logs/print_axioms_rank4.log}) compile and axiom-audit all $14$ upstream theorems ($5$ in \nolinkurl{Rank4Compression.lean} plus $9$ in \nolinkurl{AlgebraicAudit.lean}) inside the upstream Mathlib workspace. Every theorem in both the upstream overlay and the zero-import arithmetic companion (\nolinkurl{logs/print_axioms_standalone.log}) depends solely on Lean's standard axioms (propext, Classical.choice, Quot.sound).
+Table~\ref{tab:lean} summarizes all Lean~4 modules and verification logs in the companion repository~\cite{komissarov2026repo}. Specifically, the Comparator configuration (\nolinkurl{comparator-rank4.json}, logged in \nolinkurl{logs/comparator_rank4.log}) verifies the five end-to-end cryptographic theorems of Tier~1 against trusted definitions in \nolinkurl{PaperDefs/P01/Rank4Compression.lean} inside a Landlock sandbox, replaying the exported proofs in both the default Lean~4.34.1 kernel and the independent Rust kernel nanoda~0.4.32 (\emph{Your solution is okay}). Simultaneously, \nolinkurl{Solution/Rank4Compression.lean} and \nolinkurl{scripts/PrintRank4Axioms.lean} (\nolinkurl{logs/print_axioms_rank4.log}) compile and axiom-audit all $14$ upstream theorems ($5$ in \nolinkurl{Rank4Compression.lean} plus $9$ in \nolinkurl{AlgebraicAudit.lean}) inside the upstream Mathlib workspace. Every theorem in both the upstream overlay and the zero-import arithmetic companion (\nolinkurl{logs/print_axioms_standalone.log}) depends solely on Lean's standard axioms (propext, Classical.choice, Quot.sound).
 
 \begin{table}[ht]
 \centering
@@ -307,7 +307,7 @@ Module Path & Toolchain & Verified Scope \\
 PaperDefs/P01/Rank4Compression.lean & Lean~4.34.1 & Trusted definitions of the $5$ Tier-1 \MLWE{}/\MSIS{} $\mathrm{rank}^4$ theorems \\
 proof/QL/Minimal/Rank4Compression.lean & Lean~4.34.1 & End-to-end word-RAM proofs of all $5$ Tier-1 theorems (Theorem~\ref{thm:tier1}(1)--(3)) \\
 proof/QL/Minimal/AlgebraicAudit.lean & Lean~4.34.1 & $9$ theorems: Prop.~\ref{prop:tier2} on $\mathrm{dimV}$ and Prop.~\ref{prop:plucker} over CommRing / IsDomain / Field \\
-Challenge/, Solution/Rank4Compression.lean & Lean~4.34.1 & Comparator pair for the $5$ Tier-1 theorems; Solution + PrintRank4Axioms check all $14$ \\
+Challenge/, Solution/Rank4Compression.lean & Lean~4.34.1 & Dual-kernel Comparator + nanoda check for the $5$ Tier-1 theorems (\nolinkurl{logs/comparator_rank4.log}); all $14$ audited \\
 standalone/AlgebraicSupplement.lean & Lean~4.34+ & Zero-import integer companion ($14$ discrete slope \& proxy lemmas, $<1\,\mathrm{s}$ check) \\
 \bottomrule
 \end{tabular}

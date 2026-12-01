@@ -7,5 +7,11 @@
     "QL.Minimal.moduleLWE_from_threshold",
     "QL.Minimal.moduleSIS_separated",
     "QL.Minimal.moduleSIS_rank4"
-  ]
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
 }
